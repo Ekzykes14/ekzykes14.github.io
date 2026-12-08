@@ -356,7 +356,7 @@
 
       <!-- 三张线场卡片：标志由 Canvas 采样成四档竖线绘制，不使用图片 -->
       <div class="fields">
-        <article class="field pale" data-mark="W" data-line="#202220" data-box="#267dff">
+        <article class="field pale" data-mark="delta" data-line="#202220" data-box="#267dff">
           <canvas aria-hidden="true"></canvas>
           <div class="field-top"><span>01 · 研究</span><span class="mono">ongoing</span></div>
           <div>
@@ -364,7 +364,7 @@
             <a class="btn" href="#research">查看研究 <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="field blue" data-mark="J" data-line="#c2dcff" data-box="#fafaf8">
+        <article class="field blue" data-mark="hub" data-line="#c2dcff" data-box="#fafaf8">
           <canvas aria-hidden="true"></canvas>
           <div class="field-top"><span>02 · 经历</span><span class="mono">2023 — 2026</span></div>
           <div>
@@ -372,7 +372,7 @@
             <a class="btn" href="#experience">教育与实习 <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="field night" data-mark="ring" data-line="#ec353e" data-box="#267dff">
+        <article class="field night" data-mark="at" data-line="#ec353e" data-box="#267dff">
           <canvas aria-hidden="true"></canvas>
           <div class="field-top"><span>03 · 联系</span><span class="mono">Boston, MA</span></div>
           <div>
@@ -592,15 +592,37 @@
         const g = c.getContext('2d');
         g.fillStyle = '#000'; g.fillRect(0, 0, COLS, ROWS);
         g.fillStyle = g.strokeStyle = '#fff';
-        const cy = ROWS * 0.40;
-        if (kind === 'ring') {
-          g.lineWidth = 8;
-          g.beginPath(); g.arc(COLS / 2, cy, 21, 0, Math.PI * 2); g.stroke();
-          g.beginPath(); g.arc(COLS / 2, cy, 6, 0, Math.PI * 2); g.fill();
-        } else {
+        const cx = COLS / 2, cy = ROWS * 0.40;
+        if (kind === 'delta') {
+          // Δ：编辑即改变
+          const r = 20;
+          g.lineWidth = 7; g.lineJoin = 'miter';
+          g.beginPath();
+          for (let i = 0; i < 3; i++) {
+            const a = -Math.PI / 2 + i * (Math.PI * 2 / 3);
+            g.lineTo(cx + r * Math.cos(a), cy + 3 + r * Math.sin(a));
+          }
+          g.closePath(); g.stroke();
+        } else if (kind === 'hub') {
+          // 1 个路由节点 + 6 个专家节点
+          const R = 21, nodes = [];
+          for (let i = 0; i < 6; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 3;
+            nodes.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+          }
+          g.lineWidth = 2.2;
+          nodes.forEach(([x, y], i) => {
+            const [nx, ny] = nodes[(i + 1) % 6];
+            g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+            g.globalAlpha = 0.55; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); g.globalAlpha = 1;
+          });
+          g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI * 2); g.fill();
+          nodes.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill(); });
+        } else if (kind === 'at') {
+          // @：直接联系
           g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.font = (kind === 'W' ? '46px' : '70px') + ' Georgia, "Times New Roman", serif';
-          g.fillText(kind, COLS / 2, cy);
+          g.font = '62px Georgia, "Times New Roman", serif';
+          g.fillText('@', cx, cy + 2);
         }
         const d = g.getImageData(0, 0, COLS, ROWS).data;
         const m = new Float32Array(COLS * ROWS);
