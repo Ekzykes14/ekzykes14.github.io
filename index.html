@@ -5,292 +5,315 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Weibo Jiang · 个人主页</title>
   <meta name="description" content="Weibo Jiang：Northeastern University 数据分析工程硕士，研究 LLM 知识编辑、机制可解释性与 Agent 记忆。">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23175cd3'/><text x='50%' y='54%' text-anchor='middle' dominant-baseline='middle' font-family='system-ui' font-size='30' font-weight='700' fill='white'>WJ</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='17' fill='%23fafaf8'/><g fill='%23202220'><rect x='12' y='12' width='2' height='40'/><rect x='20' y='12' width='4' height='40'/><rect x='30' y='12' width='3' height='40'/><rect x='39' y='12' width='4' height='40'/><rect x='49' y='12' width='1' height='40'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
   <style>
+    /* 量化线场 Quantized Line Field — design tokens */
     :root {
-      --bg: #f7f9fc;
-      --surface: #ffffff;
-      --text: #1d2939;
-      --muted: #667085;
-      --line: #e4e7ec;
-      --accent: #175cd3;
-      --accent-soft: #eaf1fd;
-      --radius: 14px;
-      --max: 860px;
-    }
+      --paper: #fafaf8;
+      --ink: #202220;
+      --muted: #686b64;
+      --rule: #d9dbd5;
+      --pale-card: #eeeeeb;
+      --electric-blue: #2152e7;
+      --pale-blue: #c2dcff;
+      --detection-blue: #267dff;
+      --signal-red: #ec353e;
+      --night-field: #111212;
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1117;
-        --surface: #161b22;
-        --text: #e6edf3;
-        --muted: #8b949e;
-        --line: #262c36;
-        --accent: #6ea8fe;
-        --accent-soft: #1a2638;
-      }
+      --font-serif: "Instrument Serif", Georgia, "Songti SC", "STSong", serif;
+      --font-sans: "Inter", system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-card: 17px;
+      --radius-pill: 999px;
+      --max: 1280px;
+      --section-gap: 96px;
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
-
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      line-height: 1.75;
-      color: var(--text);
-      background: var(--bg);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
+    ::selection { background: var(--pale-blue); color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--detection-blue); outline-offset: 4px; border-radius: 4px; }
+    a { color: inherit; }
 
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
-    .wrap {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 24px;
+    .label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
     }
 
-    /* 导航 */
+    /* Studio Nav */
     header.nav {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
     }
     header.nav .wrap {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 60px;
+      padding-top: 20px;
+      padding-bottom: 20px;
     }
-    .brand {
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: 0.02em;
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1;
+      text-decoration: none;
     }
-    .brand:hover { text-decoration: none; }
-    nav ul {
-      display: flex;
-      gap: 22px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      font-size: 15px;
+    nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    nav a {
+      font-size: 14px;
+      text-decoration: underline;
+      text-decoration-color: var(--rule);
+      text-underline-offset: 4px;
+      transition: text-decoration-color .15s;
     }
-    nav a { color: var(--muted); }
-    nav a:hover { color: var(--text); text-decoration: none; }
+    nav a:hover { text-decoration-color: var(--detection-blue); }
 
-    /* 首屏 */
-    .hero {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 40px;
-      align-items: center;
-      padding: 88px 0 64px;
-    }
-    .eyebrow {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 18px;
+    /* Hero */
+    .hero { padding: 64px 0 0; }
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px 48px;
+      margin-bottom: 48px;
     }
     .hero h1 {
-      font-size: clamp(34px, 6vw, 52px);
-      line-height: 1.15;
-      margin: 0 0 18px;
-      letter-spacing: -0.01em;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(44px, 7vw, 60px);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
     }
-    .hero h1 .en {
-      display: block;
-      font-size: 0.5em;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 8px;
-      letter-spacing: 0;
-    }
-    .hero p.lead {
-      font-size: 18px;
-      color: var(--muted);
-      max-width: 34em;
-      margin: 0 0 28px;
-    }
-    .avatar {
-      width: 168px;
-      height: 168px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #7a5af8);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 56px;
-      font-weight: 700;
-      box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--accent) 60%, transparent);
-      overflow: hidden;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .hero .lead { max-width: 36em; margin: 0; color: var(--ink); }
+    .hero-side { font-size: 13px; line-height: 1.55; color: var(--muted); text-align: right; }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    /* Line Field Cards */
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .field {
+      position: relative;
+      aspect-ratio: 0.70;
+      min-height: 460px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow .2s ease;
+    }
+    .field:hover { box-shadow: 0 12px 32px rgba(32, 34, 32, 0.08); }
+    .field canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .field > :not(canvas) { position: relative; }
+    .field.pale  { background: var(--pale-card);     color: var(--ink); }
+    .field.blue  { background: var(--electric-blue); color: var(--paper); }
+    .field.night { background: var(--night-field);   color: var(--paper); }
+    .field-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .field-top span:first-child { font-size: 14px; font-weight: 500; }
+    .field-top .mono { color: inherit; opacity: .6; }
+    .field h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+    }
+
+    /* Source Button */
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--text);
-      transition: transform .15s ease, border-color .15s ease;
-    }
-    .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--accent); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn svg { width: 18px; height: 18px; }
-
-    /* 通用区块 */
-    section.block {
-      padding: 56px 0;
-      border-top: 1px solid var(--line);
-      scroll-margin-top: 60px;
-    }
-    section.block h2 {
+      padding: 10px 20px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-pill);
+      background: transparent;
       font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .15s;
+    }
+    .btn:hover { border-color: var(--detection-blue); }
+    .field.blue .btn, .field.night .btn { border-color: rgba(250, 250, 248, .35); }
+    .field.blue .btn:hover { border-color: var(--pale-blue); }
+    .field.night .btn:hover { border-color: var(--detection-blue); }
+
+    /* Annotation strip */
+    .annotation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 12px;
       color: var(--muted);
-      margin: 0 0 24px;
-    }
-    section.block h2 span { color: var(--text); letter-spacing: 0.04em; text-transform: none; font-size: 22px; margin-right: 10px; }
-
-    .about p { margin: 0 0 14px; font-size: 17px; }
-
-    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-    .tag {
-      font-size: 14px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--line);
     }
 
-    /* 时间线 */
-    .timeline { list-style: none; margin: 0; padding: 0; }
-    .timeline > li {
+    /* Sections */
+    section.block {
       display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 24px;
-      padding: 16px 0;
+      grid-template-columns: 240px 1fr;
+      gap: 24px 48px;
+      padding: var(--section-gap) 0 0;
+      scroll-margin-top: 72px;
     }
-    .timeline > li + li { border-top: 1px dashed var(--line); }
-    .timeline .when { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 2px; }
-    .timeline h3 { margin: 0; font-size: 17px; }
-    .timeline p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+    .block-head h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.1;
+      margin: 8px 0 0;
+    }
+    .block-body > p { margin: 0 0 16px; max-width: 42em; }
 
-    /* 项目卡片 */
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .tag {
+      font-size: 13px;
+      padding: 4px 14px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-pill);
+    }
+
+    /* Text cards (pale surface only) */
+    .stack { display: grid; gap: 16px; }
+    .card {
+      background: var(--pale-card);
+      border-radius: var(--radius-card);
+      padding: 28px;
+    }
+    .card h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.15;
+      margin: 0 0 6px;
+    }
+    .card .sub { margin: 0 0 16px; }
+    .card p { margin: 0 0 16px; }
+    .card ul { margin: 0 0 16px; padding-left: 1.1em; }
+    .card ul li + li { margin-top: 6px; }
+    .card ul li::marker { color: var(--muted); }
+    .card > :last-child { margin-bottom: 0; }
+    .status {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--electric-blue);
+      border: 1px solid var(--electric-blue);
+      border-radius: var(--radius-pill);
+      padding: 1px 10px;
+      margin-left: 8px;
+      vertical-align: 4px;
+    }
+    .params { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 16px;
     }
-    .card {
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 20px;
-      color: var(--text);
-      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-    }
-    a.card:hover {
-      text-decoration: none;
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      box-shadow: 0 12px 28px -18px rgba(16, 24, 40, .35);
-    }
-    .card h3 { margin: 0 0 6px; font-size: 17px; }
-    .card p { margin: 0 0 16px; color: var(--muted); font-size: 15px; flex: 1; }
-    .card .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
-    .card .meta span {
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
+    .cards .card { display: flex; flex-direction: column; }
+    .cards .card p { flex: 1; }
+    a.card { text-decoration: none; transition: box-shadow .2s ease; }
+    a.card:hover { box-shadow: 0 12px 32px rgba(32, 34, 32, 0.08); }
 
-    /* 联系 */
-    .contact-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-    .contact-list a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      color: var(--text);
+    /* Timeline */
+    .group + .group { margin-top: 48px; }
+    .timeline { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+    .timeline > li {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--rule);
     }
-    .contact-list a:hover { text-decoration: none; border-color: var(--accent); }
-    .contact-list svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
-    .contact-list small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+    .timeline h3 { margin: 0; font-size: 16px; font-weight: 500; }
+    .timeline .role { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-style: italic; }
+    .timeline p { margin: 8px 0 0; }
+    .timeline ul { margin: 8px 0 0; padding-left: 1.1em; }
+    .timeline ul li + li { margin-top: 4px; }
+    .timeline ul li::marker { color: var(--muted); }
+    .timeline .mono { padding-top: 3px; }
+
+    .skills { display: grid; gap: 24px; }
+
+    .contact { display: flex; flex-wrap: wrap; gap: 12px; }
+    .contact .btn span.mono { color: var(--muted); }
 
     footer {
-      padding: 32px 0 48px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 14px;
+      margin-top: var(--section-gap);
+      border-top: 1px solid var(--rule);
     }
-
-    /* 研究 */
-    .research { display: grid; gap: 16px; }
-    .research .card h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
-    .status {
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding-top: 24px;
+      padding-bottom: 24px;
       font-size: 12px;
-      font-weight: 600;
-      color: #067647;
-      background: #ecfdf3;
-      padding: 2px 10px;
-      border-radius: 999px;
+      color: var(--muted);
     }
-    @media (prefers-color-scheme: dark) {
-      .status { color: #75e0a7; background: #0e2a1d; }
-    }
-    .card .sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; font-style: italic; }
-    .card ul { margin: 0 0 16px; padding-left: 1.2em; color: var(--text); font-size: 15px; }
-    .card ul li + li { margin-top: 6px; }
-    .card ul li::marker { color: var(--accent); }
-    .card.featured { border-left: 3px solid var(--accent); }
-
-    .timeline .role { margin: 2px 0 0; font-size: 15px; color: var(--muted); font-style: italic; }
-    .timeline ul { list-style: disc; margin: 6px 0 0; padding-left: 1.2em; font-size: 15px; }
-    .timeline ul li + li { margin-top: 4px; }
-    .timeline ul li::marker { color: var(--accent); }
-    .group-title { font-size: 15px; font-weight: 700; margin: 8px 0 4px; color: var(--accent); }
-    .group-title + .timeline { margin-bottom: 24px; }
-
-    .skills { display: grid; gap: 18px; }
-    .skills h3 { font-size: 15px; margin: 0 0 10px; color: var(--muted); font-weight: 600; }
 
     /* 响应式 */
-    @media (max-width: 680px) {
-      nav ul { gap: 14px; font-size: 14px; }
-      .hero { grid-template-columns: 1fr; padding: 56px 0 40px; gap: 28px; }
-      .avatar { width: 112px; height: 112px; font-size: 38px; order: -1; }
-      .timeline > li { grid-template-columns: 1fr; gap: 2px; }
+    @media (max-width: 960px) {
+      .fields {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: min(78vw, 360px);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 8px;
+        margin: 0 -24px;
+        padding-left: 24px;
+        padding-right: 24px;
+        scroll-padding: 0 24px;
+      }
+      .field { scroll-snap-align: start; min-height: 0; }
+      section.block { grid-template-columns: 1fr; padding-top: 72px; }
     }
-    @media (max-width: 420px) {
-      nav ul li.hide-sm { display: none; }
+    @media (max-width: 640px) {
+      nav ul { gap: 14px; }
+      nav li.hide-sm { display: none; }
+      .hero { padding-top: 40px; }
+      .hero-side { text-align: left; }
+      .timeline > li { grid-template-columns: 1fr; gap: 4px; }
+      .card { padding: 24px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -303,7 +326,7 @@
 
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="#top">Weibo Jiang</a>
+      <a class="wordmark" href="#top">Weibo Jiang</a>
       <nav aria-label="主导航">
         <ul>
           <li><a href="#about">关于</a></li>
@@ -320,46 +343,74 @@
 
     <!-- 首屏 -->
     <section class="hero">
-      <div>
-        <span class="eyebrow">👋 你好，欢迎来到我的主页</span>
-        <h1>
-          我是 Weibo Jiang
-          <span class="en">M.S. Data Analytics Engineering · Northeastern University</span>
-        </h1>
-        <p class="lead">我关注大语言模型的知识编辑与机制可解释性，以及 Agent 记忆与可靠的多智能体系统。目前在 Northeastern University 攻读硕士，常驻 Boston。</p>
-        <div class="actions">
-          <a class="btn primary" href="#research">研究经历</a>
-          <a class="btn" href="https://github.com/Ekzykes14" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-            GitHub
-          </a>
+      <div class="hero-head">
+        <div>
+          <h1>Weibo Jiang</h1>
+          <p class="lead">我关注大语言模型的知识编辑与机制可解释性，以及 Agent 记忆与可靠的多智能体系统。目前在 Northeastern University 攻读硕士，常驻 Boston。</p>
+        </div>
+        <div class="hero-side">
+          M.S. Data Analytics Engineering<br>
+          Northeastern University · Boston, MA
         </div>
       </div>
-      <!-- 想换成照片：把下面的 WJ 替换为 <img src="avatar.jpg" alt="Weibo Jiang"> -->
-      <div class="avatar" aria-hidden="true">WJ</div>
+
+      <!-- 三张线场卡片：标志由 Canvas 采样成四档竖线绘制，不使用图片 -->
+      <div class="fields">
+        <article class="field pale" data-mark="W" data-line="#202220" data-box="#267dff">
+          <canvas aria-hidden="true"></canvas>
+          <div class="field-top"><span>01 · 研究</span><span class="mono">ongoing</span></div>
+          <div>
+            <h2>Knowledge<br>editing.</h2>
+            <a class="btn" href="#research">查看研究 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="field blue" data-mark="J" data-line="#c2dcff" data-box="#fafaf8">
+          <canvas aria-hidden="true"></canvas>
+          <div class="field-top"><span>02 · 经历</span><span class="mono">2023 — 2026</span></div>
+          <div>
+            <h2>Agents that<br>remember.</h2>
+            <a class="btn" href="#experience">教育与实习 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="field night" data-mark="ring" data-line="#ec353e" data-box="#267dff">
+          <canvas aria-hidden="true"></canvas>
+          <div class="field-top"><span>03 · 联系</span><span class="mono">Boston, MA</span></div>
+          <div>
+            <h2>Say<br>hello.</h2>
+            <a class="btn" href="#contact">联系我 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="annotation">
+        <span>把标志的明暗拆成四档竖线。把指针移到卡片上，线段会散开再弹回原位。</span>
+        <span class="mono">grid 64 × 92 · widths 1 / 2 / 3 / 4 px</span>
+      </div>
     </section>
 
     <!-- 关于 -->
-    <section class="block about" id="about">
-      <h2><span>关于我</span>About</h2>
-      <p>我目前就读于 Northeastern University 工学院，攻读数据分析工程（Data Analytics Engineering）硕士，预计 2027 年 5 月毕业。本科毕业于南方科技大学（SUSTech）数据科学与大数据技术专业。</p>
-      <p>我的研究兴趣集中在：大模型在知识编辑后内部机制如何变化、知识如何被保留与泛化，以及 Agent 如何积累记忆、从任务执行中习得可复用的技能，并通过通信架构实现可靠协作。</p>
-      <div class="tags" aria-label="研究兴趣">
-        <span class="tag">LLM Knowledge Editing</span>
-        <span class="tag">Mechanistic Interpretability</span>
-        <span class="tag">Agent Memory &amp; Learning</span>
-        <span class="tag">Knowledge Retention &amp; Generalization</span>
-        <span class="tag">Multi-Agent Systems</span>
+    <section class="block" id="about">
+      <div class="block-head"><span class="label">About</span><h2>关于我</h2></div>
+      <div class="block-body">
+        <p>我目前就读于 Northeastern University 工学院，攻读数据分析工程（Data Analytics Engineering）硕士，预计 2027 年 5 月毕业。本科毕业于南方科技大学（SUSTech）数据科学与大数据技术专业。</p>
+        <p>我的研究兴趣集中在：大模型在知识编辑后内部机制如何变化、知识如何被保留与泛化，以及 Agent 如何积累记忆、从任务执行中习得可复用的技能，并通过通信架构实现可靠协作。</p>
+        <div class="tags" aria-label="研究兴趣">
+          <span class="tag">LLM Knowledge Editing</span>
+          <span class="tag">Mechanistic Interpretability</span>
+          <span class="tag">Agent Memory &amp; Learning</span>
+          <span class="tag">Knowledge Retention &amp; Generalization</span>
+          <span class="tag">Multi-Agent Systems</span>
+        </div>
       </div>
     </section>
 
     <!-- 研究 -->
     <section class="block" id="research">
-      <h2><span>研究经历</span>Research</h2>
-      <div class="research">
-        <div class="card featured">
-          <h3>Attention-Head Compensation after LLM Knowledge Editing <span class="status">进行中</span></h3>
-          <p class="sub">独立研究 · Qwen2.5-0.5B-Instruct, CounterFact, ROME, constrained fine-tuning</p>
+      <div class="block-head"><span class="label">Research</span><h2>研究经历</h2></div>
+      <div class="block-body stack">
+        <div class="card">
+          <h3>Attention-Head Compensation after LLM Knowledge Editing<span class="status">进行中</span></h3>
+          <p class="sub mono">独立研究 · Qwen2.5-0.5B-Instruct · CounterFact · ROME · constrained fine-tuning</p>
           <ul>
             <li>研究在事实编辑之后，注意力头是否会“抵消”被强化的预测。搭建实验流程，在同一 MLP 权重矩阵上对比 ROME 与约束微调，并对每次编辑做权重还原。</li>
             <li>构建覆盖 5 种关系、共 300 条事实的平衡数据集，划分为发现集与验证集；用固定候选答案排序评估原始提示、改写提示与邻近事实。</li>
@@ -367,132 +418,136 @@
             <li>在 150 条事实、2 种方法、3 种条件下完成 900 次独立编辑，使用按关系分层的 bootstrap 区间估计干预效应。</li>
             <li>观察到部分注意力头存在依赖编辑目标的抑制效应，支持“功能性补偿”假设；同时区分了答案偏好变化与任务表现——干预并未稳定提升改写提示的成功率。</li>
           </ul>
-          <div class="meta"><span>PyTorch</span><span>Transformers</span><span>Interpretability</span></div>
+          <div class="params mono"><span>facts 300</span><span>heads 252</span><span>edits 900</span><span>relations 5</span></div>
         </div>
         <div class="card">
           <h3>Hierarchical Memory Experiments</h3>
-          <p class="sub">独立实验 · Pretraining with Hierarchical Memories</p>
+          <p class="sub mono">独立实验 · Pretraining with Hierarchical Memories</p>
           <ul>
             <li>复现并探索 <em>Pretraining with Hierarchical Memories</em> 的公开实现，涵盖文本聚类、记忆训练与小规模评估。</li>
             <li>在 6,400 篇文档上配置两层、八路分支的聚类实验，检查记忆层在前向计算中的参与情况、簇选择，以及从 checkpoint 恢复记忆配置。</li>
           </ul>
-          <div class="meta"><span>Agent Memory</span><span>Pretraining</span></div>
+          <div class="params mono"><span>docs 6,400</span><span>levels 2</span><span>branching 8</span></div>
         </div>
         <div class="card">
           <h3>Selected Reading: Agent Memory, Learning, and System Design</h3>
-          <p class="sub">2026 年 5 月 – 7 月</p>
+          <p class="sub mono">2026.05 — 2026.07</p>
           <ul>
             <li>完成 9 份阅读与进展报告，覆盖 Agent 记忆、harness engineering、computer-use agents 与多智能体通信，包括 <em>Memory in the Age of AI Agents</em>、<em>Meta-Harness</em>、<em>Beyond Self-Talk</em> 等。</li>
             <li>比较 Agent 如何保留与检索经验、利用执行轨迹自我改进、以及通过通信架构协作，并由此对“从任务执行中学习可复用技能”产生兴趣。</li>
           </ul>
-          <div class="meta"><span>Agents</span><span>Multi-Agent</span></div>
         </div>
       </div>
     </section>
 
     <!-- 经历 -->
     <section class="block" id="experience">
-      <h2><span>教育与实习</span>Experience</h2>
+      <div class="block-head"><span class="label">Experience</span><h2>教育与实习</h2></div>
+      <div class="block-body">
+        <div class="group">
+          <span class="label">教育</span>
+          <ul class="timeline">
+            <li>
+              <span class="mono">预计 2027.05 毕业</span>
+              <div>
+                <h3>Northeastern University · Boston, MA</h3>
+                <p class="role">M.S. in Data Analytics Engineering, College of Engineering</p>
+                <p>相关课程：Foundations of Data Analytics Engineering、Data Management for Analytics、Computation and Visualization；在修 Machine Learning &amp; Data Analytics、Deep Learning for AI。</p>
+              </div>
+            </li>
+            <li>
+              <span class="mono">2025.07 毕业</span>
+              <div>
+                <h3>南方科技大学 SUSTech · 深圳</h3>
+                <p class="role">B.S. in Data Science and Big Data Technology</p>
+              </div>
+            </li>
+          </ul>
+        </div>
 
-      <div class="group-title">教育</div>
-      <ul class="timeline">
-        <li>
-          <div class="when">预计 2027.05 毕业</div>
-          <div>
-            <h3>Northeastern University · Boston, MA</h3>
-            <p class="role">M.S. in Data Analytics Engineering, College of Engineering</p>
-            <p>相关课程：Foundations of Data Analytics Engineering、Data Management for Analytics、Computation and Visualization；在修 Machine Learning &amp; Data Analytics、Deep Learning for AI。</p>
-          </div>
-        </li>
-        <li>
-          <div class="when">2025.07 毕业</div>
-          <div>
-            <h3>南方科技大学 SUSTech · 深圳</h3>
-            <p class="role">B.S. in Data Science and Big Data Technology</p>
-          </div>
-        </li>
-      </ul>
-
-      <div class="group-title">实习</div>
-      <ul class="timeline">
-        <li>
-          <div class="when">2026.05 — 2026.08</div>
-          <div>
-            <h3>Beijing Beida Software Engineering Development Co., Ltd.</h3>
-            <p class="role">Algorithm Engineer Intern · Data Intelligence Research Institute</p>
-            <ul>
-              <li>基于 OpenAI Agents SDK 设计模块化辅导 Agent 架构：1 个路由 Agent + 6 个专家 Agent、3 个模型档位，按学科与任务复杂度路由。</li>
-              <li>用 SQLite 实现持久化用户画像与会话，并通过序列化运行状态 checkpoint，让审批流程在中断或进程重启后可以恢复。</li>
-              <li>通过独立的 MCP server 集成 4 个 Wikipedia 工具：搜索、文章检索、实体对比与时间线查询。</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when">2024.08 — 2024.09</div>
-          <div>
-            <h3>Xiamen Natural Resources Bureau, Data Center</h3>
-            <p class="role">Data Analyst Intern</p>
-            <ul>
-              <li>用 Python 开发国土资源智能问答平台，包括非结构化数据处理管线、知识图谱与 NLP 检索和可视化组件。</li>
-              <li>用 Python 自动化每周房产分析报告，处理时间从数小时缩短到 5 秒以内。</li>
-              <li>编写厦门排水管理软件的操作手册。</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when">2023.08 — 2023.09</div>
-          <div>
-            <h3>Xiamen Bureau of Statistics</h3>
-            <p class="role">Project Management Assistant Intern</p>
-            <ul>
-              <li>使用 Excel 与 Python 清洗和处理经济数据，完成初步分析与可视化。</li>
-            </ul>
-          </div>
-        </li>
-      </ul>
+        <div class="group">
+          <span class="label">实习</span>
+          <ul class="timeline">
+            <li>
+              <span class="mono">2026.05 — 2026.08</span>
+              <div>
+                <h3>Beijing Beida Software Engineering Development Co., Ltd.</h3>
+                <p class="role">Algorithm Engineer Intern · Data Intelligence Research Institute</p>
+                <ul>
+                  <li>基于 OpenAI Agents SDK 设计模块化辅导 Agent 架构：1 个路由 Agent + 6 个专家 Agent、3 个模型档位，按学科与任务复杂度路由。</li>
+                  <li>用 SQLite 实现持久化用户画像与会话，并通过序列化运行状态 checkpoint，让审批流程在中断或进程重启后可以恢复。</li>
+                  <li>通过独立的 MCP server 集成 4 个 Wikipedia 工具：搜索、文章检索、实体对比与时间线查询。</li>
+                </ul>
+              </div>
+            </li>
+            <li>
+              <span class="mono">2024.08 — 2024.09</span>
+              <div>
+                <h3>Xiamen Natural Resources Bureau, Data Center</h3>
+                <p class="role">Data Analyst Intern</p>
+                <ul>
+                  <li>用 Python 开发国土资源智能问答平台，包括非结构化数据处理管线、知识图谱与 NLP 检索和可视化组件。</li>
+                  <li>用 Python 自动化每周房产分析报告，处理时间从数小时缩短到 5 秒以内。</li>
+                  <li>编写厦门排水管理软件的操作手册。</li>
+                </ul>
+              </div>
+            </li>
+            <li>
+              <span class="mono">2023.08 — 2023.09</span>
+              <div>
+                <h3>Xiamen Bureau of Statistics</h3>
+                <p class="role">Project Management Assistant Intern</p>
+                <ul>
+                  <li>使用 Excel 与 Python 清洗和处理经济数据，完成初步分析与可视化。</li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- 项目 -->
     <section class="block" id="projects">
-      <h2><span>项目</span>Projects</h2>
-      <div class="cards">
+      <div class="block-head"><span class="label">Projects</span><h2>项目</h2></div>
+      <div class="block-body cards">
         <div class="card">
           <h3>Item-Based Collaborative Filtering</h3>
           <p>在 MovieLens 1M（6,040 名用户、3,706 部电影、约 100 万条评分）上实现 cosine、correlation 与 adjusted-cosine 相似度，对比加权评分与回归预测，用 MAE 和覆盖率评估。</p>
-          <div class="meta"><span>Python</span><span>RecSys</span></div>
+          <div class="params mono"><span>Python</span><span>RecSys</span></div>
         </div>
         <div class="card">
           <h3>厦门共享单车需求与建成环境</h3>
           <p>将厦门划分为空间网格，统计每格的出行起点与终点，与建成环境特征关联，并用地理加权回归（GWR）分析不同区域关系的空间差异。</p>
-          <div class="meta"><span>Spatial Analysis</span><span>GWR</span></div>
+          <div class="params mono"><span>Spatial Analysis</span><span>GWR</span></div>
         </div>
         <a class="card" href="https://github.com/Ekzykes14/ekzykes14.github.io" target="_blank" rel="noopener">
-          <h3>个人主页</h3>
-          <p>就是你现在看到的这个网站，纯 HTML 与 CSS 编写，部署在 GitHub Pages。</p>
-          <div class="meta"><span>HTML</span><span>CSS</span></div>
+          <h3>个人主页 →</h3>
+          <p>就是你现在看到的这个网站：纯 HTML、CSS 与 Canvas 2D，量化线场风格，部署在 GitHub Pages。</p>
+          <div class="params mono"><span>HTML</span><span>CSS</span><span>Canvas 2D</span></div>
         </a>
       </div>
     </section>
 
     <!-- 技能 -->
     <section class="block" id="skills">
-      <h2><span>技能</span>Skills</h2>
-      <div class="skills">
+      <div class="block-head"><span class="label">Skills</span><h2>技能</h2></div>
+      <div class="block-body skills">
         <div>
-          <h3>编程与数据</h3>
+          <span class="label">编程与数据</span>
           <div class="tags">
             <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">R</span><span class="tag">SAS</span><span class="tag">Java</span>
             <span class="tag">NumPy</span><span class="tag">pandas</span><span class="tag">scikit-learn</span><span class="tag">Matplotlib</span><span class="tag">Seaborn</span>
           </div>
         </div>
         <div>
-          <h3>深度学习与 Agent</h3>
+          <span class="label">深度学习与 Agent</span>
           <div class="tags">
             <span class="tag">PyTorch</span><span class="tag">Hugging Face Transformers</span><span class="tag">OpenAI Agents SDK</span><span class="tag">MCP</span><span class="tag">SQLite</span><span class="tag">Git</span><span class="tag">Linux</span>
           </div>
         </div>
         <div>
-          <h3>研究方法</h3>
+          <span class="label">研究方法</span>
           <div class="tags">
             <span class="tag">Knowledge Editing</span><span class="tag">Activation Interventions</span><span class="tag">Logit Attribution</span><span class="tag">Bootstrap Analysis</span><span class="tag">LLM Evaluation</span>
           </div>
@@ -502,31 +557,154 @@
 
     <!-- 联系 -->
     <section class="block" id="contact">
-      <h2><span>联系我</span>Contact</h2>
-      <div class="contact-list">
-        <a href="mailto:jiang.weib@northeastern.edu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
-          <div>Email<small>jiang.weib@northeastern.edu</small></div>
-        </a>
-        <a href="https://github.com/Ekzykes14" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-          <div>GitHub<small>@Ekzykes14</small></div>
-        </a>
-        <a href="https://www.linkedin.com/in/jwb-0031sust" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
-          <div>LinkedIn<small>jwb-0031sust</small></div>
-        </a>
+      <div class="block-head"><span class="label">Contact</span><h2>联系我</h2></div>
+      <div class="block-body">
+        <p>欢迎就研究合作、实习或任何有意思的问题与我联系。</p>
+        <div class="contact">
+          <a class="btn" href="mailto:jiang.weib@northeastern.edu">Email <span class="mono">jiang.weib@northeastern.edu</span></a>
+          <a class="btn" href="https://github.com/Ekzykes14" target="_blank" rel="noopener">GitHub <span class="mono">@Ekzykes14</span></a>
+          <a class="btn" href="https://www.linkedin.com/in/jwb-0031sust" target="_blank" rel="noopener">LinkedIn <span class="mono">jwb-0031sust</span></a>
+        </div>
       </div>
     </section>
 
   </main>
 
   <footer>
-    <div class="wrap">© <span id="year">2026</span> Weibo Jiang · Hosted on GitHub Pages</div>
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Weibo Jiang · Hosted on GitHub Pages</span>
+      <span class="mono">one mark, four widths · Canvas 2D</span>
+    </div>
   </footer>
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 量化线场：标志只在初始化时采样一次成固定网格；每帧按亮度量化为四档线宽绘制竖线。
+    (() => {
+      const COLS = 64, ROWS = 92;          // 固定采样网格，比例≈0.70，与卡片一致
+      const WIDTHS = [1, 2, 3, 4];         // 只有四档，不允许连续线宽
+      const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function sampleMark(kind) {
+        const c = document.createElement('canvas');
+        c.width = COLS; c.height = ROWS;
+        const g = c.getContext('2d');
+        g.fillStyle = '#000'; g.fillRect(0, 0, COLS, ROWS);
+        g.fillStyle = g.strokeStyle = '#fff';
+        const cy = ROWS * 0.40;
+        if (kind === 'ring') {
+          g.lineWidth = 8;
+          g.beginPath(); g.arc(COLS / 2, cy, 21, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.arc(COLS / 2, cy, 6, 0, Math.PI * 2); g.fill();
+        } else {
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = (kind === 'W' ? '46px' : '70px') + ' Georgia, "Times New Roman", serif';
+          g.fillText(kind, COLS / 2, cy);
+        }
+        const d = g.getImageData(0, 0, COLS, ROWS).data;
+        const m = new Float32Array(COLS * ROWS);
+        for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255;
+        return m;
+      }
+
+      // 检测框：在亮度场里找平均亮度最高的 10×10 窗口（只算一次）
+      function detectBox(m) {
+        const S = 10; let best = -1, bx = 0, by = 0;
+        for (let y = Math.round(ROWS * 0.18); y <= Math.round(ROWS * 0.62) - S; y += 2) for (let x = 0; x <= COLS - S; x += 2) {
+          let s = 0;
+          for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) s += m[(y + j) * COLS + x + i];
+          if (s > best) { best = s; bx = x; by = y; }
+        }
+        return { x: bx, y: by, s: S };
+      }
+
+      function noise(c, r, t) {
+        const y = r - t * 5;               // 向下缓慢流动
+        return 0.5 + 0.5 * Math.sin(c * 0.31 + Math.sin(y * 0.11 + c * 0.07) * 2.2) * Math.sin(y * 0.05 + c * 0.13);
+      }
+
+      function setup(card) {
+        const canvas = card.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+        const mask = sampleMark(card.dataset.mark);
+        const box = detectBox(mask);
+        const line = card.dataset.line, boxColor = card.dataset.box;
+        const off = new Float32Array(COLS), vel = new Float32Array(COLS);
+        let W = 0, H = 0, visible = false, raf = 0, t0 = performance.now();
+        const levels = new Uint8Array(ROWS);
+
+        function resize() {
+          const r = card.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = r.width; H = r.height;
+          canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          draw(reduceMQ.matches ? 0 : (performance.now() - t0) / 1000);
+        }
+
+        function draw(t) {
+          ctx.clearRect(0, 0, W, H);
+          const cw = W / COLS, ch = H / ROWS;
+          ctx.fillStyle = line;
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              const n = noise(c, r, t);
+              const v = mask[r * COLS + c] * 0.85 + n * n * 0.32;
+              levels[r] = v < 0.25 ? 0 : v < 0.5 ? 1 : v < 0.75 ? 2 : 3;
+            }
+            const x = (c + 0.5) * cw + off[c];
+            // 合并同档位的连续格子为一节，档位变化或每 6 格留 1px 竹节
+            let start = 0;
+            for (let r = 1; r <= ROWS; r++) {
+              if (r === ROWS || levels[r] !== levels[start] || r - start >= 6) {
+                const w = WIDTHS[levels[start]];
+                ctx.globalAlpha = levels[start] === 0 ? 0.45 : 1;
+                ctx.fillRect(x - w / 2, start * ch, w, (r - start) * ch - 1);
+                start = r;
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+          // 扫描框（只做 1px 线）
+          ctx.strokeStyle = boxColor; ctx.lineWidth = 1;
+          const bx = box.x * cw, by = box.y * ch, bw = box.s * cw, bh = box.s * ch;
+          ctx.strokeRect(Math.round(bx) + 0.5, Math.round(by) + 0.5, Math.round(bw), Math.round(bh));
+          ctx.fillStyle = boxColor;
+          ctx.font = '10px "JetBrains Mono", ui-monospace, Menlo, monospace';
+          ctx.fillText('x ' + box.x + ' · y ' + box.y, Math.round(bx), Math.round(by) - 6);
+        }
+
+        function step(now) {
+          raf = 0;
+          // 带衰减的弹簧回弹，位移上限 8px
+          for (let c = 0; c < COLS; c++) {
+            vel[c] = (vel[c] - off[c] * 0.12) * 0.82;
+            off[c] = Math.max(-8, Math.min(8, off[c] + vel[c]));
+          }
+          draw((now - t0) / 1000);
+          if (visible && !reduceMQ.matches) raf = requestAnimationFrame(step);
+        }
+        function start() { if (!raf && visible && !reduceMQ.matches) raf = requestAnimationFrame(step); }
+
+        card.addEventListener('pointermove', (e) => {
+          if (reduceMQ.matches) return;
+          const r = card.getBoundingClientRect();
+          const px = e.clientX - r.left, R = 64, cw = W / COLS;
+          for (let c = 0; c < COLS; c++) {
+            const dx = (c + 0.5) * cw - px, d = Math.abs(dx);
+            if (d < R) vel[c] += Math.sign(dx || 1) * (1 - d / R) * 1.4;
+          }
+          start();
+        });
+
+        new ResizeObserver(resize).observe(card);
+        new IntersectionObserver(([en]) => { visible = en.isIntersecting; start(); }).observe(card);
+        reduceMQ.addEventListener('change', () => { off.fill(0); vel.fill(0); resize(); start(); });
+      }
+
+      document.querySelectorAll('.field').forEach(setup);
+    })();
   </script>
 </body>
 </html>
