@@ -44,6 +44,16 @@
       line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
+    /* 关键词高光：下半部分垫一条浅蓝色带，像荧光笔划过；换行时每行各自带上色带 */
+    strong {
+      font-weight: 500;
+      color: var(--ink);
+      background: linear-gradient(transparent 55%, var(--pale-blue) 55%, var(--pale-blue) 92%, transparent 92%);
+      padding: 0 0.12em;
+      margin: 0 -0.04em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
     ::selection { background: var(--pale-blue); color: var(--ink); }
     :focus-visible { outline: 2px solid var(--detection-blue); outline-offset: 4px; border-radius: 4px; }
     a { color: inherit; }
@@ -437,8 +447,8 @@
       <div class="hero-head">
         <div>
           <h1>Weibo Jiang</h1>
-          <p class="lead" data-l="zh">我关注大语言模型的知识编辑与机制可解释性，以及 Agent 记忆与可靠的多智能体系统。目前在 Northeastern University 攻读硕士，常驻 Boston。</p>
-          <p class="lead" data-l="en">I am an M.S. student in Data Analytics Engineering at Northeastern University. My research seeks to understand how large language models store and update factual knowledge, and what happens inside a model when that knowledge is edited. I am also interested in memory and reliability in LLM-based agents. I am currently applying to Ph.D. programs.</p>
+          <p class="lead" data-l="zh">我关注大语言模型的<strong>知识编辑</strong>与<strong>机制可解释性</strong>，以及 <strong>Agent 记忆</strong>与可靠的<strong>多智能体系统</strong>。目前在 Northeastern University 攻读硕士，常驻 Boston。</p>
+          <p class="lead" data-l="en">I am an M.S. student in Data Analytics Engineering at Northeastern University. My research seeks to understand how large language models <strong>store and update factual knowledge</strong>, and what happens inside a model when that knowledge is edited. I am also interested in <strong>memory and reliability in LLM-based agents</strong>. I am currently <strong>applying to Ph.D. programs</strong>.</p>
         </div>
         <div class="hero-side">
           M.S. Data Analytics Engineering<br>
@@ -485,8 +495,8 @@
       <div class="block-body">
         <p data-l="zh">我目前就读于 Northeastern University 工学院，攻读数据分析工程（Data Analytics Engineering）硕士，预计 2027 年 5 月毕业。本科毕业于南方科技大学（SUSTech）数据科学与大数据技术专业。</p>
         <p data-l="en">I am pursuing an M.S. in Data Analytics Engineering at the College of Engineering, Northeastern University (expected May 2027). I received my B.S. in Data Science and Big Data Technology from the Southern University of Science and Technology (SUSTech) in 2025.</p>
-        <p data-l="zh">我的研究兴趣集中在：大模型在知识编辑后内部机制如何变化、知识如何被保留与泛化，以及 Agent 如何积累记忆、从任务执行中习得可复用的技能，并通过通信架构实现可靠协作。</p>
-        <p data-l="en">My research interests lie at the intersection of knowledge editing and mechanistic interpretability. In particular, I am interested in (1) how a model's internal computation responds to an edit, and whether edited knowledge is genuinely integrated or partly counteracted by other components; (2) how edited knowledge is retained and generalizes beyond the prompts used to edit it; and (3) how LLM agents can accumulate memory, acquire reusable skills from their own execution traces, and coordinate reliably in multi-agent settings.</p>
+        <p data-l="zh">我的研究兴趣集中在：大模型在<strong>知识编辑后内部机制如何变化</strong>、<strong>知识如何被保留与泛化</strong>，以及 Agent 如何<strong>积累记忆</strong>、从任务执行中习得<strong>可复用的技能</strong>，并通过通信架构实现<strong>可靠协作</strong>。</p>
+        <p data-l="en">My research interests lie at the intersection of <strong>knowledge editing</strong> and <strong>mechanistic interpretability</strong>. In particular, I am interested in (1) how a model's <strong>internal computation responds to an edit</strong>, and whether edited knowledge is genuinely integrated or partly counteracted by other components; (2) how edited knowledge is <strong>retained and generalizes</strong> beyond the prompts used to edit it; and (3) how LLM agents can <strong>accumulate memory</strong>, acquire <strong>reusable skills</strong> from their own execution traces, and <strong>coordinate reliably</strong> in multi-agent settings.</p>
         <div class="tags" aria-label="Research interests">
           <span class="tag">LLM Knowledge Editing</span>
           <span class="tag">Mechanistic Interpretability</span>
@@ -508,18 +518,18 @@
           <h3>Attention-Head Compensation after LLM Knowledge Editing<span class="status"><span data-l="zh">进行中</span><span data-l="en">ongoing</span></span></h3>
           <p class="sub mono"><span data-l="zh">独立研究</span><span data-l="en">Independent research</span> · Qwen2.5-0.5B-Instruct · CounterFact · ROME · constrained fine-tuning</p>
           <ul data-l="zh">
-            <li>研究在事实编辑之后，注意力头是否会“抵消”被强化的预测。搭建实验流程，在同一 MLP 权重矩阵上对比 ROME 与约束微调，并对每次编辑做权重还原。</li>
-            <li>构建覆盖 5 种关系、共 300 条事实的平衡数据集，划分为发现集与验证集；用固定候选答案排序评估原始提示、改写提示与邻近事实。</li>
-            <li>结合 logit lens、direct logit attribution 与 mean-replacement 干预，筛查 252 个注意力头，并在验证集上与同层对照头比较。</li>
-            <li>在 150 条事实、2 种方法、3 种条件下完成 900 次独立编辑，使用按关系分层的 bootstrap 区间估计干预效应。</li>
-            <li>观察到部分注意力头存在依赖编辑目标的抑制效应，支持“功能性补偿”假设；同时区分了答案偏好变化与任务表现——干预并未稳定提升改写提示的成功率。</li>
+            <li>研究在事实编辑之后，注意力头是否会<strong>“抵消”被强化的预测</strong>。搭建实验流程，在同一 MLP 权重矩阵上对比 <strong>ROME 与约束微调</strong>，并对每次编辑做权重还原。</li>
+            <li>构建覆盖 5 种关系、共 <strong>300 条事实的平衡数据集</strong>，划分为发现集与验证集；用固定候选答案排序评估原始提示、改写提示与邻近事实。</li>
+            <li>结合 logit lens、direct logit attribution 与 mean-replacement 干预，筛查 <strong>252 个注意力头</strong>，并在验证集上与同层对照头比较。</li>
+            <li>在 150 条事实、2 种方法、3 种条件下完成 <strong>900 次独立编辑</strong>，使用按关系分层的 bootstrap 区间估计干预效应。</li>
+            <li>观察到部分注意力头存在<strong>依赖编辑目标的抑制效应</strong>，支持<strong>“功能性补偿”假设</strong>；同时区分了答案偏好变化与任务表现——干预并未稳定提升改写提示的成功率。</li>
           </ul>
           <ul data-l="en">
-            <li>Investigating whether attention heads counteract strengthened predictions after factual edits. Built an experimental pipeline comparing ROME and constrained fine-tuning at the same MLP weight matrix, with per-edit weight restoration.</li>
-            <li>Constructed a balanced 300-fact dataset across five relations, split into discovery and confirmation sets. Evaluated original prompts, paraphrases, and neighboring facts using fixed-candidate answer rankings.</li>
-            <li>Combined logit-lens analysis and direct logit attribution with mean-replacement interventions; screened 252 attention heads and evaluated selected heads against same-layer controls on confirmation facts.</li>
-            <li>Completed 900 independent edits across 150 facts, two methods, and three conditions: two alternative targets and reinforcement of the original answer. Estimated intervention effects using relation-stratified bootstrap intervals.</li>
-            <li>Observed target-dependent suppressive effects in selected heads, supporting functional compensation. Distinguished changes in answer preference from task performance: interventions did not consistently improve paraphrase success.</li>
+            <li>Investigating whether attention heads <strong>counteract strengthened predictions</strong> after factual edits. Built an experimental pipeline comparing <strong>ROME and constrained fine-tuning</strong> at the same MLP weight matrix, with per-edit weight restoration.</li>
+            <li>Constructed a <strong>balanced 300-fact dataset</strong> across five relations, split into discovery and confirmation sets. Evaluated original prompts, paraphrases, and neighboring facts using fixed-candidate answer rankings.</li>
+            <li>Combined logit-lens analysis and direct logit attribution with mean-replacement interventions; <strong>screened 252 attention heads</strong> and evaluated selected heads against same-layer controls on confirmation facts.</li>
+            <li>Completed <strong>900 independent edits</strong> across 150 facts, two methods, and three conditions: two alternative targets and reinforcement of the original answer. Estimated intervention effects using relation-stratified bootstrap intervals.</li>
+            <li>Observed <strong>target-dependent suppressive effects</strong> in selected heads, supporting <strong>functional compensation</strong>. Distinguished changes in answer preference from task performance: interventions did not consistently improve paraphrase success.</li>
           </ul>
           <div class="params mono"><span>facts 300</span><span>heads 252</span><span>edits 900</span><span>relations 5</span></div>
         </div>
@@ -528,11 +538,11 @@
           <p class="sub mono"><span data-l="zh">独立实验</span><span data-l="en">Independent experiment</span> · Pretraining with Hierarchical Memories</p>
           <ul data-l="zh">
             <li>复现并探索 <em>Pretraining with Hierarchical Memories</em> 的公开实现，涵盖文本聚类、记忆训练与小规模评估。</li>
-            <li>在 6,400 篇文档上配置两层、八路分支的聚类实验，检查记忆层在前向计算中的参与情况、簇选择，以及从 checkpoint 恢复记忆配置。</li>
+            <li>在 <strong>6,400 篇文档</strong>上配置两层、八路分支的聚类实验，检查记忆层在前向计算中的参与情况、簇选择，以及从 checkpoint 恢复记忆配置。</li>
           </ul>
           <ul data-l="en">
             <li>Explored the released implementation of <em>Pretraining with Hierarchical Memories</em>, covering text clustering, memory training, and evaluation in reduced-scale settings.</li>
-            <li>Configured a two-level clustering experiment on 6,400 documents with eight-way branching; checked memory-layer participation in forward computation, cluster selection, and recovery of memory settings from checkpoints.</li>
+            <li>Configured a two-level clustering experiment on <strong>6,400 documents</strong> with eight-way branching; checked memory-layer participation in forward computation, cluster selection, and recovery of memory settings from checkpoints.</li>
           </ul>
           <div class="params mono"><span>docs 6,400</span><span>levels 2</span><span>branching 8</span></div>
         </div>
@@ -583,14 +593,14 @@
                 <h3>Beijing Beida Software Engineering Development Co., Ltd.</h3>
                 <p class="role">Algorithm Engineer Intern · Data Intelligence Research Institute</p>
                 <ul data-l="zh">
-                  <li>基于 OpenAI Agents SDK 设计模块化辅导 Agent 架构：1 个路由 Agent + 6 个专家 Agent、3 个模型档位，按学科与任务复杂度路由。</li>
-                  <li>用 SQLite 实现持久化用户画像与会话，并通过序列化运行状态 checkpoint，让审批流程在中断或进程重启后可以恢复。</li>
-                  <li>通过独立的 MCP server 集成 4 个 Wikipedia 工具：搜索、文章检索、实体对比与时间线查询。</li>
+                  <li>基于 OpenAI Agents SDK 设计模块化辅导 Agent 架构：<strong>1 个路由 Agent + 6 个专家 Agent</strong>、<strong>3 个模型档位</strong>，按学科与任务复杂度路由。</li>
+                  <li>用 SQLite 实现<strong>持久化用户画像与会话</strong>，并通过序列化运行状态 checkpoint，让审批流程在<strong>中断或进程重启后可以恢复</strong>。</li>
+                  <li>通过独立的 <strong>MCP server</strong> 集成 <strong>4 个 Wikipedia 工具</strong>：搜索、文章检索、实体对比与时间线查询。</li>
                 </ul>
                 <ul data-l="en">
-                  <li>Designed a modular tutoring-agent architecture with the OpenAI Agents SDK: one routing agent and six specialist agents across three model tiers, routing by subject and task complexity.</li>
-                  <li>Designed persistent user profiles and conversation sessions with SQLite, plus serialized run-state checkpoints to resume approval workflows after interruptions and process restarts.</li>
-                  <li>Integrated four Wikipedia tools through a separate MCP server for search, article retrieval, entity comparison, and heuristic timeline lookup.</li>
+                  <li>Designed a modular tutoring-agent architecture with the OpenAI Agents SDK: <strong>one routing agent and six specialist agents</strong> across <strong>three model tiers</strong>, routing by subject and task complexity.</li>
+                  <li>Designed <strong>persistent user profiles and conversation sessions</strong> with SQLite, plus serialized run-state checkpoints to <strong>resume approval workflows</strong> after interruptions and process restarts.</li>
+                  <li>Integrated <strong>four Wikipedia tools</strong> through a separate <strong>MCP server</strong> for search, article retrieval, entity comparison, and heuristic timeline lookup.</li>
                 </ul>
               </div>
             </li>
@@ -600,13 +610,13 @@
                 <h3>Xiamen Natural Resources Bureau, Data Center</h3>
                 <p class="role">Data Analyst Intern</p>
                 <ul data-l="zh">
-                  <li>用 Python 开发国土资源智能问答平台，包括非结构化数据处理管线、知识图谱与 NLP 检索和可视化组件。</li>
-                  <li>用 Python 自动化每周房产分析报告，处理时间从数小时缩短到 5 秒以内。</li>
+                  <li>用 Python 开发<strong>国土资源智能问答平台</strong>，包括非结构化数据处理管线、<strong>知识图谱</strong>与 NLP 检索和可视化组件。</li>
+                  <li>用 Python 自动化每周房产分析报告，处理时间<strong>从数小时缩短到 5 秒以内</strong>。</li>
                   <li>编写厦门排水管理软件的操作手册。</li>
                 </ul>
                 <ul data-l="en">
-                  <li>Developed Python pipelines for a land-resource Q&amp;A platform, processing unstructured data and integrating a knowledge graph and NLP components for information retrieval and visualization.</li>
-                  <li>Automated weekly property analysis reports in Python, reducing processing time from hours to under five seconds.</li>
+                  <li>Developed Python pipelines for a <strong>land-resource Q&amp;A platform</strong>, processing unstructured data and integrating a <strong>knowledge graph</strong> and NLP components for information retrieval and visualization.</li>
+                  <li>Automated weekly property analysis reports in Python, reducing processing time <strong>from hours to under five seconds</strong>.</li>
                   <li>Drafted the operational manual for the Xiamen Drainage Management Software.</li>
                 </ul>
               </div>
@@ -639,20 +649,20 @@
         <div class="card wide">
           <h3><span data-l="zh">历史地理辅导多智能体原型</span><span data-l="en">Multi-Agent Tutoring Prototype for History &amp; Geography</span></h3>
           <p class="sub mono"><span data-l="zh">实习项目 · 北大软件 · 2026</span><span data-l="en">Internship project · Beijing Beida Software · 2026</span></p>
-          <p data-l="zh">基于 OpenAI Agents SDK 的模块化架构，把路由、专家 Agent、运行时编排、会话存储、工具集成与可观测性拆成独立模块。1 个路由 Agent 按学科和复杂度把请求分给 6 个专家 Agent，3 个模型档位中高档只留给深度分析；SQLite 保存用户画像、会话与运行状态 checkpoint，审批流程在中断后可恢复；独立 MCP server 提供 4 个 Wikipedia 工具。</p>
-          <p data-l="en">A modular architecture on the OpenAI Agents SDK that separates routing, specialist agents, runtime orchestration, session storage, tool integrations, and observability. One routing agent dispatches requests by subject and complexity to six specialist agents across three model tiers, reserving the strongest tier for deeper analysis. SQLite-backed profiles, sessions, and run-state checkpoints let approval workflows resume after interruptions, and a separate MCP server exposes four Wikipedia tools.</p>
+          <p data-l="zh">基于 OpenAI Agents SDK 的模块化架构，把路由、专家 Agent、运行时编排、会话存储、工具集成与可观测性拆成独立模块。<strong>1 个路由 Agent</strong> 按学科和复杂度把请求分给 <strong>6 个专家 Agent</strong>，<strong>3 个模型档位</strong>中高档只留给深度分析；SQLite 保存用户画像、会话与<strong>运行状态 checkpoint</strong>，审批流程在中断后可恢复；独立 <strong>MCP server</strong> 提供 4 个 Wikipedia 工具。</p>
+          <p data-l="en">A modular architecture on the OpenAI Agents SDK that separates routing, specialist agents, runtime orchestration, session storage, tool integrations, and observability. <strong>One routing agent</strong> dispatches requests by subject and complexity to <strong>six specialist agents</strong> across <strong>three model tiers</strong>, reserving the strongest tier for deeper analysis. SQLite-backed profiles, sessions, and <strong>run-state checkpoints</strong> let approval workflows resume after interruptions, and a separate <strong>MCP server</strong> exposes four Wikipedia tools.</p>
           <div class="params mono"><span>OpenAI Agents SDK</span><span>MCP</span><span>SQLite</span><span>agents 1 + 6</span><span>tiers 3</span></div>
         </div>
         <div class="card">
           <h3>Item-Based Collaborative Filtering</h3>
-          <p data-l="zh">在 MovieLens 1M（6,040 名用户、3,706 部电影、约 100 万条评分）上实现 cosine、correlation 与 adjusted-cosine 相似度，对比加权评分与回归预测，用 MAE 和覆盖率评估。</p>
-          <p data-l="en">Implemented item-based collaborative filtering on MovieLens 1M (1,000,209 ratings from 6,040 users on 3,706 movies) with cosine, correlation-based, and adjusted-cosine similarity, comparing weighted-sum and regression-based predictors by mean absolute error and prediction coverage on held-out ratings.</p>
+          <p data-l="zh">在 <strong>MovieLens 1M</strong>（6,040 名用户、3,706 部电影、约 100 万条评分）上实现 cosine、correlation 与 adjusted-cosine 相似度，对比加权评分与回归预测，用 <strong>MAE 和覆盖率</strong>评估。</p>
+          <p data-l="en">Implemented <strong>item-based collaborative filtering</strong> on <strong>MovieLens 1M</strong> (1,000,209 ratings from 6,040 users on 3,706 movies) with cosine, correlation-based, and adjusted-cosine similarity, comparing weighted-sum and regression-based predictors by mean absolute error and prediction coverage on held-out ratings.</p>
           <div class="params mono"><span>Python</span><span>RecSys</span></div>
         </div>
         <div class="card">
           <h3><span data-l="zh">厦门共享单车需求与建成环境</span><span data-l="en">Bike-Sharing Demand and the Built Environment in Xiamen</span></h3>
-          <p data-l="zh">将厦门划分为空间网格，统计每格的出行起点与终点，与建成环境特征关联，并用地理加权回归（GWR）分析不同区域关系的空间差异。</p>
-          <p data-l="en">Studied the relationship between bike-sharing demand and the built environment in Xiamen. Aggregated trip origins and destinations over a spatial grid, linked them to local built-environment features, and applied geographically weighted regression (GWR) to characterize how these associations vary across the city.</p>
+          <p data-l="zh">将厦门划分为空间网格，统计每格的出行起点与终点，与建成环境特征关联，并用<strong>地理加权回归（GWR）</strong>分析不同区域关系的空间差异。</p>
+          <p data-l="en">Studied the relationship between <strong>bike-sharing demand</strong> and the <strong>built environment</strong> in Xiamen. Aggregated trip origins and destinations over a spatial grid, linked them to local built-environment features, and applied <strong>geographically weighted regression (GWR)</strong> to characterize how these associations vary across the city.</p>
           <div class="params mono"><span>Spatial Analysis</span><span>GWR</span></div>
         </div>
       </div>
@@ -697,7 +707,7 @@
         <p class="talk" data-l="zh">一起聊聊<span class="rotator" aria-hidden="true" data-words="知识编辑|机制可解释性|Agent 记忆|多智能体系统"><span>知识编辑</span></span><span class="sr-only">知识编辑、机制可解释性、Agent 记忆与多智能体系统</span></p>
         <p data-l="zh">欢迎就研究合作、实习或任何有意思的问题与我联系。</p>
         <p class="talk" data-l="en">Let’s talk about <span class="rotator" aria-hidden="true" data-words="knowledge editing|interpretability|agent memory|multi-agent systems"><span>knowledge editing</span></span><span class="sr-only">knowledge editing, interpretability, agent memory, and multi-agent systems</span></p>
-        <p data-l="en">I am currently applying to Ph.D. programs and welcome conversations about research in knowledge editing, interpretability, and LLM agents. Email is the best way to reach me.</p>
+        <p data-l="en">I am currently <strong>applying to Ph.D. programs</strong> and welcome conversations about research in knowledge editing, interpretability, and LLM agents. Email is the best way to reach me.</p>
         <div class="contact">
           <a class="btn copy-email" href="mailto:jiang.weib@northeastern.edu" data-email="jiang.weib@northeastern.edu"><span class="cl"><span class="name">Email</span><span class="hint" aria-hidden="true"><span data-l="zh">复制</span><span data-l="en">Copy</span></span><span class="ok" aria-hidden="true"><span data-l="zh">已复制</span><span data-l="en">Copied</span></span></span> <span class="mono">jiang.weib@northeastern.edu</span></a>
           <a class="btn" href="https://github.com/Ekzykes14" target="_blank" rel="noopener">GitHub <span class="mono">@Ekzykes14</span></a>
