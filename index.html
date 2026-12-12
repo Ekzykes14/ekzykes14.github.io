@@ -70,7 +70,6 @@
       top: 0;
       z-index: 10;
       background: var(--paper);
-      border-bottom: 1px solid var(--rule);
     }
     header.nav .wrap {
       display: flex;
@@ -173,6 +172,7 @@
 
     /* Sections */
     section.block {
+      position: relative;
       display: grid;
       grid-template-columns: 240px 1fr;
       gap: 24px 48px;
@@ -244,13 +244,13 @@
 
     /* Timeline */
     .group + .group { margin-top: 48px; }
-    .timeline { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+    .timeline { position: relative; list-style: none; margin: 16px 0 0; padding: 0; }
     .timeline > li {
+      position: relative;
       display: grid;
       grid-template-columns: 160px 1fr;
       gap: 24px;
       padding: 24px 0;
-      border-bottom: 1px solid var(--rule);
     }
     .timeline h3 { margin: 0; font-size: 16px; font-weight: 500; }
     .timeline .role { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-style: italic; }
@@ -270,8 +270,8 @@
     .contact .btn span.mono { color: var(--muted); }
 
     footer {
+      position: relative;
       margin-top: var(--section-gap);
-      border-top: 1px solid var(--rule);
     }
     footer .wrap {
       display: flex;
@@ -291,6 +291,73 @@
     .sea { position: relative; height: 260px; overflow: hidden; }
     .sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     @media (max-width: 640px) { .sea { height: 170px; } }
+
+    /* 线条：导航、区块、时间线、页脚的 1px 分隔线 */
+    header.nav::after, section.block::before, .timeline::before, .timeline > li::after, footer::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--rule);
+      transform-origin: left center;
+    }
+    header.nav::after, .timeline > li::after { bottom: 0; }
+    section.block::before, .timeline::before, footer::before { top: 0; }
+    section.block::before { top: 32px; }
+    /* 入场：线条从左向右画出（只在允许动效且脚本已运行时隐藏初始状态） */
+    html.draw-on [data-draw]::before, html.draw-on [data-draw]::after,
+    html.draw-on header.nav::after {
+      transform: scaleX(0);
+      transition: transform 1.1s cubic-bezier(.65, 0, .35, 1);
+      transition-delay: calc(var(--i, 0) * 90ms);
+    }
+    html.draw-on [data-draw].drawn::before, html.draw-on [data-draw].drawn::after,
+    html.draw-on header.nav.drawn::after { transform: scaleX(1); }
+
+    /* 点击复制邮箱 */
+    /* 左侧标签在框内切换：Email → 悬停 Copy → 点击后 Copied，邮箱地址始终可见 */
+    .copy-email .cl { display: inline-grid; overflow: hidden; }
+    .copy-email .cl > span {
+      grid-area: 1 / 1;
+      transition: transform .35s cubic-bezier(.65, 0, .35, 1), opacity .35s;
+    }
+    .copy-email .cl .hint, .copy-email .cl .ok { transform: translateY(100%); opacity: 0; }
+    .copy-email .cl .ok { color: var(--electric-blue); }
+    .copy-email:is(:hover, :focus-visible):not(.copied) .cl .name,
+    .copy-email.copied .cl .name,
+    .copy-email.copied .cl .hint { transform: translateY(-100%); opacity: 0; }
+    .copy-email:is(:hover, :focus-visible):not(.copied) .cl .hint,
+    .copy-email.copied .cl .ok { transform: none; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .copy-email .cl > span { transition: none; } }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* 轮换词 */
+    .talk {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 0 0 20px !important;
+    }
+    .rotator {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;     /* 与行内其他文字同一行高、顶部对齐，基线自然一致 */
+      padding-bottom: 0.2em;   /* 给 g、y 等下伸部分留空间，避免被裁切 */
+      margin-bottom: -0.2em;   /* 抵消内边距，不改变排版间距 */
+      color: var(--electric-blue);
+    }
+    .rotator > span {
+      display: inline-block;
+      transition: transform .45s cubic-bezier(.65, 0, .35, 1), opacity .45s;
+    }
+    .rotator > span.out { transform: translateY(-110%); opacity: 0; }
+    .rotator > span.pre { transform: translateY(110%); opacity: 0; transition: none; }
+    .talk[data-l="zh"] .rotator { margin-left: 0.25em; }
+    @media (max-width: 640px) { .talk { font-size: 26px; } }
 
     /* 中英双语：按 <html lang> 显示对应语言 */
     html:not([lang="en"]) [data-l="en"],
@@ -351,6 +418,9 @@
       if (l !== 'zh' && l !== 'en') { try { l = localStorage.getItem('lang'); } catch (e) {} }
       if (l !== 'zh' && l !== 'en') l = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
       document.documentElement.lang = l === 'en' ? 'en' : 'zh-CN';
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('draw-on');
+      }
     })();
   </script>
 </head>
@@ -392,7 +462,7 @@
 
       <!-- 三张线场卡片：标志由 Canvas 采样成四档竖线绘制，不使用图片 -->
       <div class="fields">
-        <article class="field pale" data-mark="delta" data-line="#202220" data-box="#267dff">
+        <article class="field pale" data-mark="delta" data-line="#202220">
           <canvas aria-hidden="true"></canvas>
           <div class="field-top"><span><span data-l="zh">01 · 研究</span><span data-l="en">01 · Research</span></span></div>
           <div>
@@ -400,7 +470,7 @@
             <a class="btn" href="#research"><span data-l="zh">查看研究</span><span data-l="en">See research</span> <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="field blue" data-mark="hub" data-line="#c2dcff" data-box="#fafaf8">
+        <article class="field blue" data-mark="hub" data-line="#c2dcff">
           <canvas aria-hidden="true"></canvas>
           <div class="field-top"><span><span data-l="zh">02 · 经历</span><span data-l="en">02 · Experience</span></span></div>
           <div>
@@ -408,7 +478,7 @@
             <a class="btn" href="#experience"><span data-l="zh">教育与实习</span><span data-l="en">Education &amp; internships</span> <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="field night" data-mark="at" data-line="#ec353e" data-box="#267dff">
+        <article class="field night" data-mark="at" data-line="#ec353e">
           <canvas aria-hidden="true"></canvas>
           <div class="field-top"><span><span data-l="zh">03 · 联系</span><span data-l="en">03 · Contact</span></span></div>
           <div>
@@ -421,7 +491,7 @@
     </section>
 
     <!-- 关于 About -->
-    <section class="block" id="about">
+    <section class="block" data-draw id="about">
       <div class="block-head">
         <span class="label" data-l="zh">About</span><span class="label" data-l="en">01</span>
         <h2><span data-l="zh">关于我</span><span data-l="en">About</span></h2>
@@ -442,7 +512,7 @@
     </section>
 
     <!-- 研究 Research -->
-    <section class="block" id="research">
+    <section class="block" data-draw id="research">
       <div class="block-head">
         <span class="label" data-l="zh">Research</span><span class="label" data-l="en">02</span>
         <h2><span data-l="zh">研究经历</span><span data-l="en">Research</span></h2>
@@ -480,23 +550,11 @@
           </ul>
           <div class="params mono"><span>docs 6,400</span><span>levels 2</span><span>branching 8</span></div>
         </div>
-        <div class="card">
-          <h3>Selected Reading: Agent Memory, Learning, and System Design</h3>
-          <p class="sub mono">2026.05 — 2026.07</p>
-          <ul data-l="zh">
-            <li>完成 9 份阅读与进展报告，覆盖 Agent 记忆、harness engineering、computer-use agents 与多智能体通信，包括 <em>Memory in the Age of AI Agents</em>、<em>Meta-Harness</em>、<em>Beyond Self-Talk</em> 等。</li>
-            <li>比较 Agent 如何保留与检索经验、利用执行轨迹自我改进、以及通过通信架构协作，并由此对“从任务执行中学习可复用技能”产生兴趣。</li>
-          </ul>
-          <ul data-l="en">
-            <li>Prepared nine reading and progress reports spanning agent memory, harness engineering, computer-use agents, and multi-agent communication. Selected readings included <em>Memory in the Age of AI Agents</em>, <em>Meta-Harness</em>, and <em>Beyond Self-Talk</em>.</li>
-            <li>Compared how agents retain and retrieve experience, use execution traces for improvement, and coordinate through communication architectures; developed an interest in learning reusable skills from task execution.</li>
-          </ul>
-        </div>
       </div>
     </section>
 
     <!-- 经历 Experience -->
-    <section class="block" id="experience">
+    <section class="block" data-draw id="experience">
       <div class="block-head">
         <span class="label" data-l="zh">Experience</span><span class="label" data-l="en">03</span>
         <h2><span data-l="zh">教育与实习</span><span data-l="en">Experience</span></h2>
@@ -504,8 +562,8 @@
       <div class="block-body">
         <div class="group">
           <span class="label"><span data-l="zh">教育</span><span data-l="en">Education</span></span>
-          <ul class="timeline">
-            <li>
+          <ul class="timeline" data-draw>
+            <li data-draw>
               <span class="mono"><span data-l="zh">预计 2027.05 毕业</span><span data-l="en">Expected May 2027</span></span>
               <div class="school">
                 <img class="school-logo" src="assets/logo-northeastern.png" alt="Northeastern University seal" width="56" height="56" loading="lazy">
@@ -517,7 +575,7 @@
                 </div>
               </div>
             </li>
-            <li>
+            <li data-draw>
               <span class="mono"><span data-l="zh">2025.07 毕业</span><span data-l="en">July 2025</span></span>
               <div class="school">
                 <img class="school-logo" src="assets/logo-sustech.png" alt="SUSTech logo" width="56" height="56" loading="lazy">
@@ -532,8 +590,8 @@
 
         <div class="group">
           <span class="label"><span data-l="zh">实习</span><span data-l="en">Internships</span></span>
-          <ul class="timeline">
-            <li>
+          <ul class="timeline" data-draw>
+            <li data-draw>
               <span class="mono">2026.05 — 2026.08</span>
               <div>
                 <h3>Beijing Beida Software Engineering Development Co., Ltd.</h3>
@@ -550,7 +608,7 @@
                 </ul>
               </div>
             </li>
-            <li>
+            <li data-draw>
               <span class="mono">2024.08 — 2024.09</span>
               <div>
                 <h3>Xiamen Natural Resources Bureau, Data Center</h3>
@@ -567,7 +625,7 @@
                 </ul>
               </div>
             </li>
-            <li>
+            <li data-draw>
               <span class="mono">2023.08 — 2023.09</span>
               <div>
                 <h3>Xiamen Bureau of Statistics</h3>
@@ -586,7 +644,7 @@
     </section>
 
     <!-- 项目 Projects -->
-    <section class="block" id="projects">
+    <section class="block" data-draw id="projects">
       <div class="block-head">
         <span class="label" data-l="zh">Projects</span><span class="label" data-l="en">04</span>
         <h2><span data-l="zh">项目</span><span data-l="en">Projects</span></h2>
@@ -615,7 +673,7 @@
     </section>
 
     <!-- 技能 Skills -->
-    <section class="block" id="skills">
+    <section class="block" data-draw id="skills">
       <div class="block-head">
         <span class="label" data-l="zh">Skills</span><span class="label" data-l="en">05</span>
         <h2><span data-l="zh">技能</span><span data-l="en">Skills</span></h2>
@@ -644,25 +702,28 @@
     </section>
 
     <!-- 联系 Contact -->
-    <section class="block" id="contact">
+    <section class="block" data-draw id="contact">
       <div class="block-head">
         <span class="label" data-l="zh">Contact</span><span class="label" data-l="en">06</span>
         <h2><span data-l="zh">联系我</span><span data-l="en">Contact</span></h2>
       </div>
       <div class="block-body">
+        <p class="talk" data-l="zh">一起聊聊<span class="rotator" aria-hidden="true" data-words="知识编辑|机制可解释性|Agent 记忆|多智能体系统"><span>知识编辑</span></span><span class="sr-only">知识编辑、机制可解释性、Agent 记忆与多智能体系统</span></p>
         <p data-l="zh">欢迎就研究合作、实习或任何有意思的问题与我联系。</p>
+        <p class="talk" data-l="en">Let’s talk about <span class="rotator" aria-hidden="true" data-words="knowledge editing|interpretability|agent memory|multi-agent systems"><span>knowledge editing</span></span><span class="sr-only">knowledge editing, interpretability, agent memory, and multi-agent systems</span></p>
         <p data-l="en">I am currently applying to Ph.D. programs and welcome conversations about research in knowledge editing, interpretability, and LLM agents. Email is the best way to reach me.</p>
         <div class="contact">
-          <a class="btn" href="mailto:jiang.weib@northeastern.edu">Email <span class="mono">jiang.weib@northeastern.edu</span></a>
+          <a class="btn copy-email" href="mailto:jiang.weib@northeastern.edu" data-email="jiang.weib@northeastern.edu"><span class="cl"><span class="name">Email</span><span class="hint" aria-hidden="true"><span data-l="zh">复制</span><span data-l="en">Copy</span></span><span class="ok" aria-hidden="true"><span data-l="zh">已复制</span><span data-l="en">Copied</span></span></span> <span class="mono">jiang.weib@northeastern.edu</span></a>
           <a class="btn" href="https://github.com/Ekzykes14" target="_blank" rel="noopener">GitHub <span class="mono">@Ekzykes14</span></a>
           <a class="btn" href="https://www.linkedin.com/in/jwb-0031sust" target="_blank" rel="noopener">LinkedIn <span class="mono">jwb-0031sust</span></a>
         </div>
+        <p class="sr-only" id="copy-status" aria-live="polite"></p>
       </div>
     </section>
 
   </main>
 
-  <footer>
+  <footer data-draw>
     <div class="wrap">
       <span>© <span id="year">2026</span> Weibo Jiang · Hosted on GitHub Pages</span>
       <span class="credit"><span data-l="zh">校徽来源：</span><span data-l="en">Logos: </span>Northeastern seal from <a href="https://commons.wikimedia.org/wiki/File:NU_RGB_seal_R.png" target="_blank" rel="noopener">Wikimedia Commons</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), recolored; SUSTech logo from <a href="https://en.wikipedia.org/wiki/File:SUSTech_University_Logo.png" target="_blank" rel="noopener">Wikipedia</a>, cropped and recolored. Logos are trademarks of their respective universities.</span>
@@ -673,6 +734,69 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 线条从左向右画出：进入视口时触发一次；同一组里的线依次错开
+    (() => {
+      const nav = document.querySelector('header.nav');
+      if (!document.documentElement.classList.contains('draw-on')) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.add('drawn')));
+      document.querySelectorAll('.timeline').forEach((ul) => {
+        [...ul.children].forEach((li, i) => li.style.setProperty('--i', i + 1));
+      });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('drawn');
+          io.unobserve(en.target);
+        });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      document.querySelectorAll('[data-draw]').forEach((el) => io.observe(el));
+    })();
+
+    // 点击复制邮箱：能用剪贴板就复制并提示，否则照常打开 mailto
+    (() => {
+      const status = document.getElementById('copy-status');
+      document.querySelectorAll('.copy-email').forEach((a) => {
+        let timer = 0;
+        a.addEventListener('click', async (e) => {
+          if (!navigator.clipboard || !window.isSecureContext) return;
+          e.preventDefault();
+          try {
+            await navigator.clipboard.writeText(a.dataset.email);
+          } catch (err) {
+            location.href = a.href;
+            return;
+          }
+          a.classList.add('copied');
+          status.textContent = document.documentElement.lang === 'en' ? 'Email address copied' : '邮箱地址已复制';
+          clearTimeout(timer);
+          timer = setTimeout(() => { a.classList.remove('copied'); status.textContent = ''; }, 1800);
+        });
+      });
+    })();
+
+    // 轮换词：只在可见且允许动效时切换
+    (() => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      document.querySelectorAll('.rotator').forEach((box) => {
+        const words = box.dataset.words.split('|');
+        const span = box.firstElementChild;
+        let i = 0, visible = false;
+        new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(box);
+        setInterval(() => {
+          if (!visible || reduce.matches || document.hidden) return;
+          span.classList.add('out');
+          setTimeout(() => {
+            i = (i + 1) % words.length;
+            span.textContent = words[i];
+            span.classList.remove('out');
+            span.classList.add('pre');
+            void span.offsetWidth;
+            span.classList.remove('pre');
+          }, 450);
+        }, 2600);
+      });
+    })();
 
     // 中英切换
     (() => {
@@ -751,17 +875,6 @@
         return m;
       }
 
-      // 检测框：在亮度场里找平均亮度最高的 10×10 窗口（只算一次）
-      function detectBox(m) {
-        const S = 10; let best = -1, bx = 0, by = 0;
-        for (let y = Math.round(ROWS * 0.18); y <= Math.round(ROWS * 0.62) - S; y += 2) for (let x = 0; x <= COLS - S; x += 2) {
-          let s = 0;
-          for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) s += m[(y + j) * COLS + x + i];
-          if (s > best) { best = s; bx = x; by = y; }
-        }
-        return { x: bx, y: by, s: S };
-      }
-
       function noise(c, r, t) {
         const y = r - t * 5;               // 向下缓慢流动
         return 0.5 + 0.5 * Math.sin(c * 0.31 + Math.sin(y * 0.11 + c * 0.07) * 2.2) * Math.sin(y * 0.05 + c * 0.13);
@@ -771,8 +884,7 @@
         const canvas = card.querySelector('canvas');
         const ctx = canvas.getContext('2d');
         const mask = sampleMark(card.dataset.mark);
-        const box = detectBox(mask);
-        const line = card.dataset.line, boxColor = card.dataset.box;
+        const line = card.dataset.line;
         const off = new Float32Array(COLS), vel = new Float32Array(COLS);
         let W = 0, H = 0, visible = false, raf = 0, t0 = performance.now();
         const levels = new Uint8Array(ROWS);
@@ -809,13 +921,6 @@
             }
           }
           ctx.globalAlpha = 1;
-          // 扫描框（只做 1px 线）
-          ctx.strokeStyle = boxColor; ctx.lineWidth = 1;
-          const bx = box.x * cw, by = box.y * ch, bw = box.s * cw, bh = box.s * ch;
-          ctx.strokeRect(Math.round(bx) + 0.5, Math.round(by) + 0.5, Math.round(bw), Math.round(bh));
-          ctx.fillStyle = boxColor;
-          ctx.font = '10px "JetBrains Mono", ui-monospace, Menlo, monospace';
-          ctx.fillText('x ' + box.x + ' · y ' + box.y, Math.round(bx), Math.round(by) - 6);
         }
 
         function step(now) {
