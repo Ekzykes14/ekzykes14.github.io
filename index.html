@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='17' fill='%23fafaf8'/><g fill='%23202220'><rect x='12' y='12' width='2' height='40'/><rect x='20' y='12' width='4' height='40'/><rect x='30' y='12' width='3' height='40'/><rect x='39' y='12' width='4' height='40'/><rect x='49' y='12' width='1' height='40'/></g></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
   <style>
     /* 量化线场 Quantized Line Field — design tokens */
     :root {
@@ -95,6 +95,10 @@
       line-height: 1;
       text-decoration: none;
     }
+    /* 首字母花押：斜体衬线 W 与 J 交叠，J 的尾巴落到基线下面 */
+    .wordmark { display: inline-flex; align-items: baseline; font-style: italic; font-size: 38px; letter-spacing: 0; margin: -8px 0; color: var(--ink); transform: skewX(-10deg) scaleY(0.86); }
+    .wordmark .w { position: relative; z-index: 1; }
+    .wordmark .j { margin-left: -0.179em; }  /* J 的顶衬线与 W 最后一笔的顶衬线重合，J 从 W 的收笔处接着往下写 */
     nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
     nav a {
       font-size: 14px;
@@ -375,6 +379,61 @@
     }
     .lang-toggle:hover { border-color: var(--detection-blue); }
 
+    /* 中段动态：内容块进入视口时轻微上移淡入（参考 dau.lt） */
+    .rv { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease; }
+    .rv.in { opacity: 1; transform: none; }
+
+    /* 研究卡片悬停：微微抬起，标题前滑出箭头 */
+    .stack > .card { transition: opacity .7s ease, transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease; }
+    .stack > .card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(32, 34, 32, 0.08); }
+    .stack > .card h3 { position: relative; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+    .stack > .card h3::before { content: "↳"; position: absolute; left: -28px; top: 0; color: var(--electric-blue); opacity: 0; transform: translateX(-8px); transition: opacity .3s, transform .35s cubic-bezier(.2, .7, .2, 1); }
+    .stack > .card:hover h3 { transform: translateX(28px); }
+    .stack > .card:hover h3::before { opacity: 1; transform: none; }
+
+    /* 项目：大字列表，悬停整行反成墨色（参考 dau.lt），右侧是暖色线场缩略图（参考 emergence 的素材质感） */
+    .projs { list-style: none; margin: 0; padding: 0; }
+    .proj {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 176px;
+      gap: 0 28px;
+      padding: 32px 20px;
+      border-top: 1px solid var(--rule);
+      color: var(--ink);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1), color .3s;
+    }
+    .proj:last-child { border-bottom: 1px solid var(--rule); }
+    .proj::before { content: ""; position: absolute; inset: -1px 0; background: #202220; border-radius: var(--radius-card); opacity: 0; transform: scale(.985); transition: opacity .35s ease, transform .45s cubic-bezier(.2, .7, .2, 1); z-index: -1; }
+    .projs { position: relative; z-index: 0; }
+    .proj:hover { --ink: #fafaf8; --muted: #a3a69e; --pale-blue: rgba(33, 82, 231, .75); }
+    .proj:hover::before { opacity: 1; transform: none; }
+    .proj:hover + .proj { border-top-color: transparent; }
+    .proj :is(h3, p, li, span, strong) { transition: color .3s; }
+    .proj .pn { position: relative; padding-top: 9px; }
+    .proj .pn::after { content: "↳"; position: absolute; left: 0; top: 2px; font-family: var(--font-sans, inherit); font-size: 22px; color: var(--pale-blue); opacity: 0; transform: translateX(-10px); transition: opacity .3s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+    .proj:hover .pn { color: transparent; }
+    .proj:hover .pn::after { opacity: 1; transform: none; color: #8fb3ff; }
+    .pbody { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+    .proj:hover .pbody { transform: translateX(10px); }
+    .pbody h3 { font-family: var(--font-serif); font-weight: 400; font-size: 34px; line-height: 1.08; margin: 0 0 8px; }
+    .pbody .sub { margin: 0 0 14px; }
+    .pbody p { margin: 0 0 14px; max-width: 46em; }
+    .pbody > :last-child { margin-bottom: 0; }
+    .thumb { position: relative; align-self: start; margin-top: 6px; aspect-ratio: 10 / 7; border-radius: 10px; overflow: hidden; background: #e7e0d3; opacity: .55; filter: saturate(.6); transform: scale(.96); transition: opacity .4s ease, transform .5s cubic-bezier(.2, .7, .2, 1), filter .4s; }
+    .thumb canvas { display: block; width: 100%; height: 100%; }
+    .thumb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(52, 38, 24, .32)); pointer-events: none; }
+    .proj:hover .thumb { opacity: 1; filter: none; transform: none; }
+    @media (max-width: 960px) { .proj { grid-template-columns: 36px minmax(0, 1fr) 140px; gap: 0 20px; } }
+    @media (max-width: 640px) {
+      .proj { grid-template-columns: 1fr; padding: 24px 4px; }
+      .proj .pn { padding: 0 0 8px; }
+      .thumb { display: none; }
+      .pbody h3 { font-size: 28px; }
+      .proj:hover .pbody, .stack > .card:hover h3 { transform: none; }
+      .stack > .card:hover h3::before { opacity: 0; }
+    }
+
     /* 响应式 */
     @media (max-width: 960px) {
       .fields {
@@ -396,7 +455,7 @@
       nav, nav ul { gap: 14px; }
       nav li.hide-sm { display: none; }
       nav a { font-size: 13px; }
-      .wordmark { font-size: 21px; }
+      .wordmark { font-size: 32px; margin: -6px 0; }
       .lang-toggle { padding: 6px 11px; }
       .hero { padding-top: 40px; }
       .hero-side { text-align: left; }
@@ -424,7 +483,7 @@
 
   <header class="nav">
     <div class="wrap">
-      <a class="wordmark" href="#top">Weibo Jiang</a>
+      <a class="wordmark" href="#top" aria-label="Weibo Jiang"><span class="w" aria-hidden="true">W</span><span class="j" aria-hidden="true">J</span></a>
       <nav aria-label="Main">
         <ul>
           <li class="hide-sm"><a href="#about"><span data-l="zh">关于</span><span data-l="en">About</span></a></li>
@@ -447,8 +506,8 @@
       <div class="hero-head">
         <div>
           <h1>Weibo Jiang</h1>
-          <p class="lead" data-l="zh">我关注大语言模型的<strong>知识编辑</strong>与<strong>机制可解释性</strong>，以及 <strong>Agent 记忆</strong>与可靠的<strong>多智能体系统</strong>。目前在 Northeastern University 攻读硕士，常驻 Boston。</p>
-          <p class="lead" data-l="en">I am an M.S. student in Data Analytics Engineering at Northeastern University. My research seeks to understand how large language models <strong>store and update factual knowledge</strong>, and what happens inside a model when that knowledge is edited. I am also interested in <strong>memory and reliability in LLM-based agents</strong>. I am currently <strong>applying to Ph.D. programs</strong>.</p>
+          <p class="lead" data-l="zh">我在美国东北大学攻读数据分析工程硕士，正在申请博士项目。我研究<strong>大语言模型的知识编辑</strong>。改写一条事实后，模型为什么有时仍会给出原来的答案？我也关注<strong>智能体如何记住并继续之前的任务</strong>。</p>
+          <p class="lead" data-l="en">I’m a master’s student in Data Analytics Engineering at Northeastern University and am applying to Ph.D. programs. I study <strong>knowledge editing in language models</strong>. Why does a model sometimes give its old answer after an edit? I also study how <strong>AI agents remember and resume tasks</strong>.</p>
         </div>
         <div class="hero-side">
           M.S. Data Analytics Engineering<br>
@@ -495,8 +554,10 @@
       <div class="block-body">
         <p data-l="zh">我目前就读于 Northeastern University 工学院，攻读数据分析工程（Data Analytics Engineering）硕士，预计 2027 年 5 月毕业。本科毕业于南方科技大学（SUSTech）数据科学与大数据技术专业。</p>
         <p data-l="en">I am pursuing an M.S. in Data Analytics Engineering at the College of Engineering, Northeastern University (expected May 2027). I received my B.S. in Data Science and Big Data Technology from the Southern University of Science and Technology (SUSTech) in 2025.</p>
-        <p data-l="zh">我的研究兴趣集中在：大模型在<strong>知识编辑后内部机制如何变化</strong>、<strong>知识如何被保留与泛化</strong>，以及 Agent 如何<strong>积累记忆</strong>、从任务执行中习得<strong>可复用的技能</strong>，并通过通信架构实现<strong>可靠协作</strong>。</p>
-        <p data-l="en">My research interests lie at the intersection of <strong>knowledge editing</strong> and <strong>mechanistic interpretability</strong>. In particular, I am interested in (1) how a model's <strong>internal computation responds to an edit</strong>, and whether edited knowledge is genuinely integrated or partly counteracted by other components; (2) how edited knowledge is <strong>retained and generalizes</strong> beyond the prompts used to edit it; and (3) how LLM agents can <strong>accumulate memory</strong>, acquire <strong>reusable skills</strong> from their own execution traces, and <strong>coordinate reliably</strong> in multi-agent settings.</p>
+        <p data-l="zh">我用<strong>知识编辑</strong>研究模型如何在新旧答案之间做出选择。我会换一种问法，观察编辑效果能否保留，再逐个干预<strong>注意力头</strong>，看哪些组件改变了模型的答案偏好。</p>
+        <p data-l="en">I use <strong>knowledge editing</strong> to study how language models choose between competing answers. I rephrase questions to see whether an edit holds, then intervene on individual <strong>attention heads</strong> to identify which ones shift the model’s preference.</p>
+        <p data-l="zh">在开发历史与地理辅导系统时，我还遇到了一个实际问题。学生追问上一轮的问题，或用户稍后才批准工具调用时，智能体需要保留哪些信息，才能接着完成任务？</p>
+        <p data-l="en">Building a history and geography tutor led me to a related question about <strong>agent memory</strong>. What does a tutor need to save so it can answer a follow-up question or resume a task after a delayed approval?</p>
         <div class="tags" aria-label="Research interests">
           <span class="tag">LLM Knowledge Editing</span>
           <span class="tag">Mechanistic Interpretability</span>
@@ -515,34 +576,30 @@
       </div>
       <div class="block-body stack">
         <div class="card">
-          <h3>Attention-Head Compensation after LLM Knowledge Editing<span class="status"><span data-l="zh">进行中</span><span data-l="en">ongoing</span></span></h3>
+          <h3><span data-l="zh">知识编辑后，哪些注意力头会抵消编辑效果？</span><span data-l="en">Which Attention Heads Counteract a Knowledge Edit?</span><span class="status"><span data-l="zh">进行中</span><span data-l="en">ongoing</span></span></h3>
           <p class="sub mono"><span data-l="zh">独立研究</span><span data-l="en">Independent research</span> · Qwen2.5-0.5B-Instruct · CounterFact · ROME · constrained fine-tuning</p>
           <ul data-l="zh">
-            <li>研究在事实编辑之后，注意力头是否会<strong>“抵消”被强化的预测</strong>。搭建实验流程，在同一 MLP 权重矩阵上对比 <strong>ROME 与约束微调</strong>，并对每次编辑做权重还原。</li>
-            <li>构建覆盖 5 种关系、共 <strong>300 条事实的平衡数据集</strong>，划分为发现集与验证集；用固定候选答案排序评估原始提示、改写提示与邻近事实。</li>
-            <li>结合 logit lens、direct logit attribution 与 mean-replacement 干预，筛查 <strong>252 个注意力头</strong>，并在验证集上与同层对照头比较。</li>
-            <li>在 150 条事实、2 种方法、3 种条件下完成 <strong>900 次独立编辑</strong>，使用按关系分层的 bootstrap 区间估计干预效应。</li>
-            <li>观察到部分注意力头存在<strong>依赖编辑目标的抑制效应</strong>，支持<strong>“功能性补偿”假设</strong>；同时区分了答案偏好变化与任务表现——干预并未稳定提升改写提示的成功率。</li>
+            <li>我从 CounterFact 的五类关系中各选取 60 条事实，分别用 ROME 和约束微调修改同一层的 MLP 权重。在其中 150 条事实上，我筛查了 <strong>252 个注意力头</strong>。</li>
+            <li>在另外 150 条事实上，我分别写入两个不同的新答案，或强化原答案。两种方法、三种条件共计 <strong>900 次编辑</strong>。我比较了编辑前后用平均激活值替换单个头输出时，模型的答案偏好如何变化。</li>
+            <li>当编辑目标从新答案换回原答案时，<strong>L19H8 和 L12H4 的作用方向也随之翻转</strong>。这与它们抑制被强化答案的解释一致。干预这些头并未稳定提高模型在改写问题上的答对率。</li>
           </ul>
           <ul data-l="en">
-            <li>Investigating whether attention heads <strong>counteract strengthened predictions</strong> after factual edits. Built an experimental pipeline comparing <strong>ROME and constrained fine-tuning</strong> at the same MLP weight matrix, with per-edit weight restoration.</li>
-            <li>Constructed a <strong>balanced 300-fact dataset</strong> across five relations, split into discovery and confirmation sets. Evaluated original prompts, paraphrases, and neighboring facts using fixed-candidate answer rankings.</li>
-            <li>Combined logit-lens analysis and direct logit attribution with mean-replacement interventions; <strong>screened 252 attention heads</strong> and evaluated selected heads against same-layer controls on confirmation facts.</li>
-            <li>Completed <strong>900 independent edits</strong> across 150 facts, two methods, and three conditions: two alternative targets and reinforcement of the original answer. Estimated intervention effects using relation-stratified bootstrap intervals.</li>
-            <li>Observed <strong>target-dependent suppressive effects</strong> in selected heads, supporting <strong>functional compensation</strong>. Distinguished changes in answer preference from task performance: interventions did not consistently improve paraphrase success.</li>
+            <li>I sampled 60 facts from each of five CounterFact relations and applied ROME and constrained fine-tuning to the same MLP weight matrix. I used 150 facts to screen <strong>252 attention heads</strong>.</li>
+            <li>For each of the remaining 150 facts, I tested two alternative answers and a control that reinforced the original answer. Across <strong>900 edits</strong>, I measured how replacing a head’s output with its mean shifted answer preferences before and after editing.</li>
+            <li><strong>Two heads, L19H8 and L12H4, reversed direction</strong> when I reinforced the original answer instead of a replacement. This suggests they dampen whichever answer the edit strengthens. Intervening on these heads did not consistently improve accuracy on rephrased questions.</li>
           </ul>
           <div class="params mono"><span>facts 300</span><span>heads 252</span><span>edits 900</span><span>relations 5</span></div>
         </div>
         <div class="card">
-          <h3>Hierarchical Memory Experiments</h3>
+          <h3><span data-l="zh">追踪模型如何选择分层记忆</span><span data-l="en">Tracing Memory Selection in a Hierarchical Model</span></h3>
           <p class="sub mono"><span data-l="zh">独立实验</span><span data-l="en">Independent experiment</span> · Pretraining with Hierarchical Memories</p>
           <ul data-l="zh">
-            <li>复现并探索 <em>Pretraining with Hierarchical Memories</em> 的公开实现，涵盖文本聚类、记忆训练与小规模评估。</li>
-            <li>在 <strong>6,400 篇文档</strong>上配置两层、八路分支的聚类实验，检查记忆层在前向计算中的参与情况、簇选择，以及从 checkpoint 恢复记忆配置。</li>
+            <li>我用 <em>Pretraining with Hierarchical Memories</em> 的开源代码，为 <strong>6,400 篇文档</strong>配置了两层聚类实验，每层分为八个分支，跟踪模型在前向计算中选择了哪些文档簇。</li>
+            <li>我还检查了记忆层是否参与计算，以及重新加载训练检查点后，模型能否恢复原有的记忆配置。</li>
           </ul>
           <ul data-l="en">
-            <li>Explored the released implementation of <em>Pretraining with Hierarchical Memories</em>, covering text clustering, memory training, and evaluation in reduced-scale settings.</li>
-            <li>Configured a two-level clustering experiment on <strong>6,400 documents</strong> with eight-way branching; checked memory-layer participation in forward computation, cluster selection, and recovery of memory settings from checkpoints.</li>
+            <li>Using the code released with <em>Pretraining with Hierarchical Memories</em>, I configured a two-level clustering experiment on <strong>6,400 documents</strong> with eight branches per level. I traced which clusters the model selected during a forward pass.</li>
+            <li>I checked whether the memory layers contributed to the forward pass and whether reloading a checkpoint restored the memory configuration.</li>
           </ul>
           <div class="params mono"><span>docs 6,400</span><span>levels 2</span><span>branching 8</span></div>
         </div>
@@ -645,26 +702,40 @@
         <span class="label" data-l="zh">Projects</span><span class="label" data-l="en">04</span>
         <h2><span data-l="zh">项目</span><span data-l="en">Projects</span></h2>
       </div>
-      <div class="block-body cards">
-        <div class="card wide">
-          <h3><span data-l="zh">历史地理辅导多智能体原型</span><span data-l="en">Multi-Agent Tutoring Prototype for History &amp; Geography</span></h3>
-          <p class="sub mono"><span data-l="zh">实习项目 · 北大软件 · 2026</span><span data-l="en">Internship project · Beijing Beida Software · 2026</span></p>
-          <p data-l="zh">基于 OpenAI Agents SDK 的模块化架构，把路由、专家 Agent、运行时编排、会话存储、工具集成与可观测性拆成独立模块。<strong>1 个路由 Agent</strong> 按学科和复杂度把请求分给 <strong>6 个专家 Agent</strong>，<strong>3 个模型档位</strong>中高档只留给深度分析；SQLite 保存用户画像、会话与<strong>运行状态 checkpoint</strong>，审批流程在中断后可恢复；独立 <strong>MCP server</strong> 提供 4 个 Wikipedia 工具。</p>
-          <p data-l="en">A modular architecture on the OpenAI Agents SDK that separates routing, specialist agents, runtime orchestration, session storage, tool integrations, and observability. <strong>One routing agent</strong> dispatches requests by subject and complexity to <strong>six specialist agents</strong> across <strong>three model tiers</strong>, reserving the strongest tier for deeper analysis. SQLite-backed profiles, sessions, and <strong>run-state checkpoints</strong> let approval workflows resume after interruptions, and a separate <strong>MCP server</strong> exposes four Wikipedia tools.</p>
-          <div class="params mono"><span>OpenAI Agents SDK</span><span>MCP</span><span>SQLite</span><span>agents 1 + 6</span><span>tiers 3</span></div>
-        </div>
-        <div class="card">
-          <h3>Item-Based Collaborative Filtering</h3>
-          <p data-l="zh">在 <strong>MovieLens 1M</strong>（6,040 名用户、3,706 部电影、约 100 万条评分）上实现 cosine、correlation 与 adjusted-cosine 相似度，对比加权评分与回归预测，用 <strong>MAE 和覆盖率</strong>评估。</p>
-          <p data-l="en">Implemented <strong>item-based collaborative filtering</strong> on <strong>MovieLens 1M</strong> (1,000,209 ratings from 6,040 users on 3,706 movies) with cosine, correlation-based, and adjusted-cosine similarity, comparing weighted-sum and regression-based predictors by mean absolute error and prediction coverage on held-out ratings.</p>
-          <div class="params mono"><span>Python</span><span>RecSys</span></div>
-        </div>
-        <div class="card">
-          <h3><span data-l="zh">厦门共享单车需求与建成环境</span><span data-l="en">Bike-Sharing Demand and the Built Environment in Xiamen</span></h3>
-          <p data-l="zh">将厦门划分为空间网格，统计每格的出行起点与终点，与建成环境特征关联，并用<strong>地理加权回归（GWR）</strong>分析不同区域关系的空间差异。</p>
-          <p data-l="en">Studied the relationship between <strong>bike-sharing demand</strong> and the <strong>built environment</strong> in Xiamen. Aggregated trip origins and destinations over a spatial grid, linked them to local built-environment features, and applied <strong>geographically weighted regression (GWR)</strong> to characterize how these associations vary across the city.</p>
-          <div class="params mono"><span>Spatial Analysis</span><span>GWR</span></div>
-        </div>
+      <div class="block-body">
+        <ul class="projs">
+          <li class="proj">
+            <span class="pn mono" aria-hidden="true">01</span>
+            <div class="pbody">
+                <h3><span data-l="zh">历史地理辅导多智能体原型</span><span data-l="en">Multi-Agent Tutoring Prototype for History &amp; Geography</span></h3>
+                <p class="sub mono"><span data-l="zh">实习项目 · 北大软件 · 2026</span><span data-l="en">Internship project · Beijing Beida Software · 2026</span></p>
+                <p data-l="zh">我用 OpenAI Agents SDK 搭建了历史与地理辅导原型。系统按学科和问题难度选择专家智能体，通过 Wikipedia 工具查找资料。遇到需要人工批准的操作时，系统会把<strong>任务进度存入 SQLite</strong>，即使程序重启，也能从上次暂停的位置继续。</p>
+                <p data-l="en">I built a history and geography tutor with the OpenAI Agents SDK. It routes questions to a specialist by subject and difficulty and can look up sources on Wikipedia. When a tool call needs approval, the tutor <strong>saves its progress in SQLite</strong> so it can resume even after a restart.</p>
+                <div class="params mono"><span>OpenAI Agents SDK</span><span>MCP</span><span>SQLite</span><span>agents 1 + 6</span><span>tiers 3</span></div>
+            </div>
+            <div class="thumb" aria-hidden="true"><canvas data-mark="hub"></canvas></div>
+          </li>
+          <li class="proj">
+            <span class="pn mono" aria-hidden="true">02</span>
+            <div class="pbody">
+                <h3><span data-l="zh">用相似电影预测用户评分</span><span data-l="en">Predicting Ratings from Similar Movies</span></h3>
+                <p data-l="zh">在 MovieLens 1M 上，我比较了三种电影相似度算法和两种评分预测方法。取 50 部近邻电影时，<strong>皮尔逊相关系数配合回归预测</strong>的平均绝对误差为 <strong>0.7142 星</strong>，比直接用用户平均分预测低 13.7%。普通余弦相似度能为更多评分找到近邻，但直接加权预测的误差反而高于基线。</p>
+                <p data-l="en">On MovieLens 1M, I compared three ways to measure movie similarity and two ways to predict ratings. With 50 neighbors, <strong>Pearson correlation with regression</strong> achieved a mean absolute error of <strong>0.7142 stars</strong>, 13.7% below the user-mean baseline. Cosine similarity found neighbors for more ratings, but its weighted predictions were less accurate than the baseline.</p>
+                <div class="params mono"><span>Python</span><span>RecSys</span></div>
+            </div>
+            <div class="thumb" aria-hidden="true"><canvas data-mark="matrix"></canvas></div>
+          </li>
+          <li class="proj">
+            <span class="pn mono" aria-hidden="true">03</span>
+            <div class="pbody">
+                <h3><span data-l="zh">厦门共享单车需求与建成环境</span><span data-l="en">Bike-Sharing Demand and the Built Environment in Xiamen</span></h3>
+                <p data-l="zh">我用厦门五个早晨的 GPS 数据和兴趣点信息，预测未参与训练的街区有多少共享单车出发和到达。在原始 750 米网格划分下，空间核岭回归比地理加权回归的出发量预测误差（RMSE）低 <strong>20.2%</strong>。平移测试分区并将缓冲距离加倍后，优势缩小到 <strong>0.2%</strong>。</p>
+                <p data-l="en">I used five mornings of GPS data and local points of interest to predict bike departures and arrivals in held-out areas of Xiamen. On the original 750 m grid splits, spatial kernel ridge regression reduced departure RMSE by <strong>20.2%</strong> relative to geographically weighted regression. When I shifted the test blocks and doubled the buffer distance, the gain fell to <strong>0.2%</strong>.</p>
+                <div class="params mono"><span>Spatial Analysis</span><span>GWR</span><span>Spatial KRR</span></div>
+            </div>
+            <div class="thumb" aria-hidden="true"><canvas data-mark="map"></canvas></div>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -730,6 +801,109 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 中段：内容块进入视口时依次淡入（减少动态效果时直接显示）
+    (() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      const els = document.querySelectorAll('section.block .block-head, #about .block-body > *, .stack > .card, .timeline > li, .projs > .proj, #skills .block-body > *, #contact .block-body > :not(.sr-only)');
+      els.forEach(e => e.classList.add('rv'));
+      const io = new IntersectionObserver(entries => {
+        let i = 0;
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          const el = en.target;
+          el.style.transitionDelay = (i++ * 90) + 'ms';
+          el.classList.add('in');
+          io.unobserve(el);
+          setTimeout(() => { el.style.transitionDelay = ''; }, 900 + i * 90);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      els.forEach(e => io.observe(e));
+    })();
+
+    // 项目缩略图：暖色、低对比的小线场；悬停那一行时才流动
+    (() => {
+      const COLS = 44, ROWS = 31;
+      const WIDTHS = [1, 1.6, 2.4, 3.4];
+      const BG = '#e7e0d3', LINE = '#5b4f42';
+      const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function mask(kind) {
+        const c = document.createElement('canvas');
+        c.width = COLS; c.height = ROWS;
+        const g = c.getContext('2d');
+        g.fillStyle = g.strokeStyle = '#fff';
+        if (kind === 'hub') {               // 1 个路由 + 6 个专家
+          const cx = COLS / 2, cy = ROWS / 2, R = 11;
+          g.lineWidth = 1.4;
+          for (let i = 0; i < 6; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 3, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+            g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+            g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill();
+          }
+          g.beginPath(); g.arc(cx, cy, 4.2, 0, 7); g.fill();
+        } else if (kind === 'matrix') {     // 物品相似度矩阵
+          const n = 5, s = 4, gap = 1.6, x0 = (COLS - n * s - (n - 1) * gap) / 2, y0 = (ROWS - n * s - (n - 1) * gap) / 2;
+          for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) {
+            g.globalAlpha = r === q ? 1 : 0.25 + 0.6 * Math.abs(Math.sin(r * 2.1 + q * 1.3));
+            g.fillRect(x0 + q * (s + gap), y0 + r * (s + gap), s, s);
+          }
+        } else {                            // 城市里的需求热点（GWR）
+          g.lineWidth = 1.3;
+          [[COLS * 0.62, ROWS * 0.42, [3, 7, 11, 15]], [COLS * 0.3, ROWS * 0.66, [2.5, 6, 9.5]]].forEach(([x, y, rs]) => {
+            rs.forEach(r => { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); });
+          });
+        }
+        const d = g.getImageData(0, 0, COLS, ROWS).data, m = new Float32Array(COLS * ROWS);
+        for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255;
+        return m;
+      }
+      function noise(c, r, t) {
+        const v = Math.sin(c * 0.31 + t * 0.9 + Math.sin(r * 0.27 - t * 0.6) * 1.7) * Math.cos(r * 0.19 - c * 0.07 + t * 0.4);
+        return 0.5 + 0.5 * v;
+      }
+      document.querySelectorAll('.proj').forEach(row => {
+        const canvas = row.querySelector('.thumb canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d'), m = mask(canvas.dataset.mark);
+        const levels = new Uint8Array(ROWS);
+        let W = 0, H = 0, raf = 0, hover = false, t = 0, last = 0;
+        function draw() {
+          ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = LINE;
+          const cw = W / COLS, ch = H / ROWS, k = W / 176;
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              const n = noise(c, r, t), v = m[r * COLS + c] * 0.8 + n * n * 0.3;
+              levels[r] = v > 0.62 ? 3 : v > 0.4 ? 2 : v > 0.2 ? 1 : 0;
+            }
+            const x = (c + 0.5) * cw;
+            let s = 0;
+            for (let r = 1; r <= ROWS; r++) {
+              if (r === ROWS || levels[r] !== levels[s]) {
+                const w = WIDTHS[levels[s]] * k;
+                ctx.fillRect(x - w / 2, s * ch, w, (r - s) * ch - 0.6 * k);
+                s = r;
+              }
+            }
+          }
+        }
+        function resize() {
+          const b = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (!b.width) return;
+          W = canvas.width = Math.round(b.width * dpr); H = canvas.height = Math.round(b.height * dpr);
+          draw();
+        }
+        function step(now) {
+          t += Math.min(now - (last || now), 50) / 1000; last = now;
+          draw();
+          raf = hover ? requestAnimationFrame(step) : 0;
+        }
+        row.addEventListener('pointerenter', () => { hover = true; if (!raf && !reduceMQ.matches) { last = 0; raf = requestAnimationFrame(step); } });
+        row.addEventListener('pointerleave', () => { hover = false; });
+        new ResizeObserver(resize).observe(canvas);
+      });
+    })();
 
     // 点击复制邮箱：能用剪贴板就复制并提示，否则照常打开 mailto
     (() => {
